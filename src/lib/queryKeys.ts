@@ -1,0 +1,17 @@
+export const queryKeys = {
+  dashboard: ['dashboard'] as const,
+  members: (params?: Record<string, unknown>) => ['members', params ?? {}] as const,
+  memberDetail: (id: string) => ['member', id] as const,
+  memberMemberships: (id: string) => ['member', id, 'memberships'] as const,
+  memberPayments: (id: string) => ['member', id, 'payments'] as const,
+  memberAttendance: (id: string) => ['member', id, 'attendance'] as const,
+  plans: ['plans'] as const,
+  payments: (params?: Record<string, unknown>) => ['payments', params ?? {}] as const,
+  outstandingDues: ['outstanding-dues'] as const,
+  attendanceInside: ['attendance', 'inside'] as const,
+  attendanceHistory: (date: string) => ['attendance', 'history', date] as const,
+  reportsRevenue: (from: string, to: string) => ['reports', 'revenue', from, to] as const,
+  reportsAttendance: (from: string, to: string) => ['reports', 'attendance', from, to] as const,
+  reportsMemberships: ['reports', 'memberships'] as const,
+  staffProfiles: ['settings', 'profiles'] as const,
+};
