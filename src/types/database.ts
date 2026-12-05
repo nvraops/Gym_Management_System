@@ -15,6 +15,9 @@ export type MemberMembershipStatus = MembershipStatus | 'none';
 export type MemberGender = 'male' | 'female' | 'other';
 
 export interface Database {
+  __InternalSupabase: {
+    PostgrestVersion: '17.1';
+  };
   public: {
     Tables: {
       attendance: {
@@ -465,3 +468,9 @@ export interface Database {
     CompositeTypes: Record<string, never>;
   };
 }
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;
