@@ -12,15 +12,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] active:translate-y-px',
+    'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] hover:-translate-y-px active:translate-y-0 active:scale-[0.98]',
   secondary:
-    'bg-[var(--accent)] text-[#032030] font-semibold hover:bg-[var(--accent-hover)] active:translate-y-px',
+    'bg-[var(--accent)] text-[#032030] font-semibold hover:bg-[var(--accent-hover)] hover:-translate-y-px active:translate-y-0 active:scale-[0.98]',
   outline:
-    'border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:translate-y-px',
+    'border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:-translate-y-px active:translate-y-0 active:scale-[0.98]',
   ghost:
-    'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+    'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:scale-[0.98]',
   danger:
-    'bg-[#B42318] text-white hover:bg-[#912018] active:translate-y-px dark:bg-[#D92D20] dark:hover:bg-[#B42318]',
+    'bg-[#B42318] text-white hover:bg-[#912018] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] dark:bg-[#D92D20] dark:hover:bg-[#B42318]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

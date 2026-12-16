@@ -91,7 +91,7 @@ export default function PlansPage() {
           {(plansQuery.data ?? []).map((plan) => (
             <Card
               key={plan.id}
-              className={`flex flex-col justify-between overflow-hidden ${
+              className={`card-interactive flex flex-col justify-between overflow-hidden ${
                 !plan.is_active ? 'opacity-65' : ''
               }`}
             >

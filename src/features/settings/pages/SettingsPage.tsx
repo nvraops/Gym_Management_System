@@ -3,6 +3,7 @@ import { Info, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
@@ -129,20 +130,23 @@ export default function SettingsPage() {
                     key={p.id}
                     className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
                   >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-semibold text-[var(--text-primary)]">
-                          {p.full_name || 'Unnamed Staff'}
+                    <div className="flex items-center gap-3">
+                      <UserAvatar fullName={p.full_name || 'Staff'} role={p.role} size="md" />
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-[var(--text-primary)]">
+                            {p.full_name || 'Unnamed Staff'}
+                          </p>
+                          <StatusBadge status={p.role} />
+                          <Badge tone={p.is_active ? 'emerald' : 'slate'} showDot={p.is_active}>
+                            {p.is_active ? 'Active' : 'Inactive'}
+                          </Badge>
+                          {isSelf && <Badge tone="sky">You</Badge>}
+                        </div>
+                        <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                          {p.email ?? p.id} · Added {formatDate(p.created_at)}
                         </p>
-                        <StatusBadge status={p.role} />
-                        <Badge tone={p.is_active ? 'emerald' : 'slate'} showDot={p.is_active}>
-                          {p.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
-                        {isSelf && <Badge tone="sky">You</Badge>}
                       </div>
-                      <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                        {p.email ?? p.id} · Added {formatDate(p.created_at)}
-                      </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">

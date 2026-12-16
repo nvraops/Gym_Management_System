@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/States';
+import { MemberAvatar } from '@/features/members/components/MemberAvatar';
 import {
   formatDate,
   formatDateTime,
@@ -118,15 +119,16 @@ export default function PaymentsPage() {
               {(duesQuery.data ?? []).map((due) => (
                 <div
                   key={due.id}
-                  className="flex flex-col justify-between gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5"
+                  className="card-interactive flex flex-col justify-between gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         to={`/members/${due.member_id}`}
-                        className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                        className="flex min-w-0 items-center gap-2.5 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
                       >
-                        {due.member_name}
+                        <MemberAvatar fullName={due.member_name} photoPath={null} size="sm" />
+                        <span className="truncate">{due.member_name}</span>
                       </Link>
                       <StatusBadge status={due.payment_status} />
                     </div>
@@ -270,13 +272,18 @@ export default function PaymentsPage() {
                       <td className="px-4 py-3">
                         <Link
                           to={`/members/${p.member_id}`}
-                          className="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+                          className="group flex items-center gap-2.5"
                         >
-                          {p.member_name}
+                          <MemberAvatar fullName={p.member_name} photoPath={null} size="sm" />
+                          <div>
+                            <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                              {p.member_name}
+                            </p>
+                            <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                              {p.member_code}
+                            </p>
+                          </div>
                         </Link>
-                        <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                          {p.member_code}
-                        </p>
                       </td>
                       <td className="px-4 py-3 text-[var(--text-secondary)]">{p.plan_name}</td>
                       <td className="px-4 py-3">

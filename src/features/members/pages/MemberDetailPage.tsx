@@ -334,7 +334,7 @@ export default function MemberDetailPage() {
 
       {/* Tab Content */}
       {tab === 'memberships' && (
-        <div>
+        <div className="animate-fade-up">
           {membershipsQuery.isLoading ? (
             <TableSkeleton rows={4} columns={5} />
           ) : membershipsQuery.isError ? (
@@ -434,7 +434,7 @@ export default function MemberDetailPage() {
       )}
 
       {tab === 'payments' && (
-        <div>
+        <div className="animate-fade-up">
           {paymentsQuery.isLoading ? (
             <TableSkeleton rows={4} columns={5} />
           ) : paymentsQuery.isError ? (
@@ -524,7 +524,7 @@ export default function MemberDetailPage() {
       )}
 
       {tab === 'attendance' && (
-        <div>
+        <div className="animate-fade-up">
           {attendanceQuery.isLoading ? (
             <TableSkeleton rows={4} columns={3} />
           ) : attendanceQuery.isError ? (

@@ -1,6 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 
+const AVATAR_PALETTES = [
+  'bg-teal-500/20 text-teal-200 ring-teal-400/35',
+  'bg-sky-500/20 text-sky-200 ring-sky-400/35',
+  'bg-emerald-500/20 text-emerald-200 ring-emerald-400/35',
+  'bg-amber-500/20 text-amber-200 ring-amber-400/35',
+  'bg-rose-500/20 text-rose-200 ring-rose-400/35',
+  'bg-indigo-500/20 text-indigo-200 ring-indigo-400/35',
+];
+
+function getPaletteForName(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) | 0;
+  }
+  return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
+}
+
 export function MemberAvatar({
   fullName,
   photoPath,
@@ -26,10 +43,10 @@ export function MemberAvatar({
 
   const sizeClass =
     size === 'lg'
-      ? 'h-18 w-18 text-lg rounded-xl'
+      ? 'h-18 w-18 text-lg'
       : size === 'sm'
-        ? 'h-8 w-8 text-[11px] rounded-md'
-        : 'h-9 w-9 text-xs rounded-lg';
+        ? 'h-8 w-8 text-[11px]'
+        : 'h-9 w-9 text-xs';
 
   const initials = fullName
     .split(/\s+/)
@@ -43,7 +60,7 @@ export function MemberAvatar({
       <img
         src={signedUrl}
         alt={fullName}
-        className={`${sizeClass} shrink-0 border border-[var(--border-hairline)] object-cover`}
+        className={`${sizeClass} shrink-0 rounded-full object-cover ring-1 ring-white/20`}
       />
     );
   }
@@ -51,7 +68,7 @@ export function MemberAvatar({
   return (
     <div
       aria-hidden="true"
-      className={`${sizeClass} flex shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-rail)] font-semibold text-[var(--text-primary)]`}
+      className={`${sizeClass} ${getPaletteForName(fullName)} flex shrink-0 items-center justify-center rounded-full font-semibold ring-1`}
     >
       {initials || 'M'}
     </div>

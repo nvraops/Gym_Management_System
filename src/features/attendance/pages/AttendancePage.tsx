@@ -125,7 +125,7 @@ export default function AttendancePage() {
                 return (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5 transition-colors hover:border-[var(--border-strong)]"
+                    className="card-interactive flex items-center justify-between gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5"
                   >
                     <Link to={`/members/${m.id}`} className="flex min-w-0 items-center gap-2.5">
                       <MemberAvatar fullName={m.full_name} photoPath={m.photo_path} size="sm" />
@@ -296,14 +296,24 @@ export default function AttendancePage() {
                     key={row.id}
                     className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
                   >
-                    <Link to={`/members/${row.member_id}`} className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[var(--text-primary)]">
-                        {row.member.full_name}
-                      </p>
-                      <p className="text-xs text-[var(--text-muted)] tabular-nums">
-                        In: {formatTime(row.check_in_at)}
-                        {row.check_out_at ? ` · Out: ${formatTime(row.check_out_at)}` : ' · Still inside'}
-                      </p>
+                    <Link
+                      to={`/members/${row.member_id}`}
+                      className="flex min-w-0 items-center gap-2.5"
+                    >
+                      <MemberAvatar
+                        fullName={row.member.full_name}
+                        photoPath={row.member.photo_path}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                          {row.member.full_name}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                          In: {formatTime(row.check_in_at)}
+                          {row.check_out_at ? ` · Out: ${formatTime(row.check_out_at)}` : ' · Still inside'}
+                        </p>
+                      </div>
                     </Link>
                     <StatusBadge status={row.check_out_at ? 'completed' : 'active'} />
                   </div>

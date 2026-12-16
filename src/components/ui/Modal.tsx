@@ -38,14 +38,14 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div
-        className={`relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-xl border border-[var(--border-strong)] bg-[#032429] shadow-2xl sm:rounded-xl ${maxWidthClass}`}
+        className={`animate-scale-in relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-xl border border-[var(--border-strong)] bg-[#032429] shadow-2xl sm:rounded-xl ${maxWidthClass}`}
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] bg-[#032429] px-5 py-4">
           <div>

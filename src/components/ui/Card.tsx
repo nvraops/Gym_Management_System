@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 export function Card({ className = '', children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] ${className}`}
+      className={`rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors duration-200 ${className}`}
       {...props}
     >
       {children}

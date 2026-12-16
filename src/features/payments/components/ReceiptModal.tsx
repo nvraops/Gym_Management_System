@@ -46,7 +46,7 @@ export function ReceiptModal({
             <div className="flex items-center gap-2.5">
               <BrandMark className="h-8 w-8" />
               <div>
-                <p className="text-sm font-semibold tracking-wide text-[var(--text-primary)]">IRONVAULT</p>
+                <p className="text-sm font-semibold tracking-wide text-[var(--text-primary)]">ULTRON GYM</p>
                 <p className="text-[11px] text-[var(--text-muted)]">Official Payment Voucher</p>
               </div>
             </div>

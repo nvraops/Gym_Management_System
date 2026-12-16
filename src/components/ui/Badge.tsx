@@ -51,6 +51,7 @@ const statusMap: Record<string, { label: string; tone: BadgeTone; dot?: boolean 
   completed: { label: 'Completed', tone: 'emerald', dot: true },
   void: { label: 'Void', tone: 'rose' },
   admin: { label: 'Admin', tone: 'orange' },
+  manager: { label: 'Manager', tone: 'sky' },
   staff: { label: 'Staff', tone: 'slate' },
 };
 

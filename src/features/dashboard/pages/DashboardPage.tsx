@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { EmptyState, ErrorState, Skeleton, TableSkeleton } from '@/components/ui/States';
+import { MemberAvatar } from '@/features/members/components/MemberAvatar';
 import { MemberFormModal } from '@/features/members/components/MemberFormModal';
 import { RecordPaymentModal } from '@/features/payments/components/RecordPaymentModal';
 import { formatDate, formatDateTime, formatINR, formatMonthYear, formatTime } from '@/lib/formatters';
@@ -26,6 +27,13 @@ import {
   useRecentPaymentsList,
   useSixMonthRevenue,
 } from '../hooks/useDashboard';
+
+function formatCompactINR(value: number): string {
+  if (value === 0) return '₹0';
+  if (value >= 100000) return `₹${(value / 100000).toFixed(1).replace(/\.0$/, '')}L`;
+  if (value >= 1000) return `₹${Math.round(value / 1000)}k`;
+  return `₹${value}`;
+}
 
 export default function DashboardPage() {
   const { isAdmin, profile } = useAuth();
@@ -39,67 +47,17 @@ export default function DashboardPage() {
   const recentPaymentsQuery = useRecentPaymentsList();
 
   const stats = statsQuery.data;
-
-  const metricStrip = stats
-    ? [
-        {
-          label: 'Total Members',
-          value: String(stats.total_members),
-          sub: 'Registered profiles',
-          tone: 'text-[var(--text-primary)]',
-          to: '/members',
-        },
-        {
-          label: 'Active Plans',
-          value: String(stats.active_memberships),
-          sub: 'Current access',
-          tone: 'text-[#027A48] dark:text-[#6CE9A6]',
-          to: '/members',
-        },
-        {
-          label: 'Expiring (7d)',
-          value: String(stats.expiring_in_7_days),
-          sub: 'Needs renewal',
-          tone: stats.expiring_in_7_days > 0 ? 'text-[#B54708] dark:text-[#FEC84B]' : 'text-[var(--text-primary)]',
-          to: '/members',
-        },
-        {
-          label: "Today's Check-Ins",
-          value: String(stats.todays_check_ins),
-          sub: 'IST floor visits',
-          tone: 'text-[var(--text-primary)]',
-          to: '/attendance',
-        },
-        ...(isAdmin && stats.monthly_revenue !== null
-          ? [
-              {
-                label: 'Month Revenue',
-                value: formatINR(stats.monthly_revenue),
-                sub: 'Completed INR',
-                tone: 'text-[var(--text-primary)]',
-                to: '/reports',
-              },
-            ]
-          : []),
-        {
-          label: 'Outstanding Dues',
-          value: formatINR(stats.total_dues),
-          sub: 'Pending balances',
-          tone: stats.total_dues > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]',
-          to: '/payments',
-        },
-      ]
-    : [];
+  const sixMonthTotal = (revenueQuery.data ?? []).reduce((sum, item) => sum + item.total, 0);
 
   return (
     <div className="space-y-6">
-      {/* Header & Front-Desk Actions */}
-      <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      {/* Desk Command Header */}
+      <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {profile ? `Signed in as ${profile.full_name}` : 'Operations Desk'}
-            </p>
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+              Front Desk Overview
+            </h1>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 tabular-nums">
               <span
                 className={`h-1.5 w-1.5 rounded-full bg-emerald-400 ${
@@ -108,19 +66,19 @@ export default function DashboardPage() {
                 aria-hidden="true"
               />
               {statsQuery.dataUpdatedAt
-                ? `Live · Synced ${formatTime(new Date(statsQuery.dataUpdatedAt))}`
+                ? `Synced ${formatTime(new Date(statsQuery.dataUpdatedAt))}`
                 : 'Live'}
             </span>
           </div>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Overview
-          </h1>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+            {profile ? `${profile.full_name} · ` : ''}Ultron Gym daily membership, attendance &amp; fee summary
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setAddMemberOpen(true)}>
             <UserPlus className="h-3.5 w-3.5" />
-            Add Member
+            New Member
           </Button>
           <Button variant="outline" size="sm" onClick={() => setCheckInOpen(true)}>
             <LogIn className="h-3.5 w-3.5" />
@@ -133,69 +91,131 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Unified Metric Ledger Strip */}
-      {statsQuery.isLoading ? (
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--border-hairline)] sm:grid-cols-3 xl:grid-cols-6">
-          {Array.from({ length: isAdmin ? 6 : 5 }).map((_, i) => (
-            <div key={i} className="bg-[#02272D] p-3.5 sm:p-4">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="mt-2.5 h-6 w-16" />
-              <Skeleton className="mt-2 h-3 w-24" />
+      {/* Main 8 / 4 Operational Layout */}
+      <div className="grid gap-6 xl:grid-cols-12">
+        {/* Left Primary Column */}
+        <div className="space-y-6 xl:col-span-8">
+          {/* Key Operational Summary Bar */}
+          {statsQuery.isLoading ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Card key={i} className="p-4">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="mt-2.5 h-7 w-16" />
+                </Card>
+              ))}
             </div>
-          ))}
-        </div>
-      ) : statsQuery.isError ? (
-        <ErrorState
-          message={getErrorMessage(statsQuery.error)}
-          onRetry={() => void statsQuery.refetch()}
-        />
-      ) : (
-        <div
-          className={`grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--border-hairline)] sm:grid-cols-3 ${
-            metricStrip.length === 6 ? 'xl:grid-cols-6' : 'xl:grid-cols-5'
-          }`}
-        >
-          {metricStrip.map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              className="group flex flex-col justify-between bg-[#02272D] p-3.5 transition-colors hover:bg-[#043138] sm:p-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[var(--text-muted)] sm:text-xs">
-                  {item.label}
-                </span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className={`mt-1.5 text-lg font-semibold tracking-tight tabular-nums sm:mt-2 sm:text-xl ${item.tone}`}>
-                {item.value}
-              </p>
-              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">{item.sub}</p>
-            </Link>
-          ))}
-        </div>
-      )}
+          ) : statsQuery.isError ? (
+            <ErrorState
+              message={getErrorMessage(statsQuery.error)}
+              onRetry={() => void statsQuery.refetch()}
+            />
+          ) : stats ? (
+            <Card className="overflow-hidden">
+              <div
+                className={`grid grid-cols-2 gap-px bg-[var(--border-hairline)] ${
+                  isAdmin && stats.monthly_revenue !== null ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+                }`}
+              >
+                <Link
+                  to="/members"
+                  className="group flex flex-col justify-between bg-[var(--bg-surface)] p-4 transition-colors hover:bg-[var(--bg-hover)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
+                      Active Members
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100" />
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1.5 tabular-nums">
+                    <span className="text-2xl font-semibold text-emerald-300">
+                      {stats.active_memberships}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">
+                      / {stats.total_members} total
+                    </span>
+                  </div>
+                </Link>
 
-      {/* Main Asymmetric Workspace */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
+                <Link
+                  to="/attendance"
+                  className="group flex flex-col justify-between bg-[var(--bg-surface)] p-4 transition-colors hover:bg-[var(--bg-hover)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
+                      Today&apos;s Check-Ins
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100" />
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                    <span className="text-2xl font-semibold text-[var(--text-primary)]">
+                      {stats.todays_check_ins}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">visits</span>
+                  </div>
+                </Link>
+
+                {isAdmin && stats.monthly_revenue !== null && (
+                  <Link
+                    to="/reports"
+                    className="group flex flex-col justify-between bg-[var(--bg-surface)] p-4 transition-colors hover:bg-[var(--bg-hover)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[var(--text-muted)]">
+                        This Month
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100" />
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+                      {formatINR(stats.monthly_revenue)}
+                    </p>
+                  </Link>
+                )}
+
+                <Link
+                  to="/payments"
+                  className="group flex flex-col justify-between bg-[var(--bg-surface)] p-4 transition-colors hover:bg-[var(--bg-hover)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
+                      Pending Dues
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100" />
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                    <span
+                      className={`text-2xl font-semibold ${
+                        stats.total_dues > 0 ? 'text-amber-300' : 'text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {formatINR(stats.total_dues)}
+                    </span>
+                    {stats.expiring_in_7_days > 0 && (
+                      <span className="text-[11px] font-medium text-amber-300">
+                        · {stats.expiring_in_7_days} expiring
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              </div>
+            </Card>
+          ) : null}
+
+          {/* Admin 6-Month Revenue Chart */}
           {isAdmin && (
-            <Card>
+            <Card className="animate-fade-up delay-1">
               <CardHeader className="flex-row items-center justify-between">
                 <div>
                   <CardTitle>6-Month Revenue</CardTitle>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Completed INR collections grouped by IST month
+                    Total {formatINR(sixMonthTotal)} across last 6 IST months
                   </p>
                 </div>
                 <Link
                   to="/reports"
                   className="text-xs font-medium text-[var(--accent)] hover:underline"
                 >
-                  Open reports →
+                  Full reports →
                 </Link>
               </CardHeader>
               <CardContent>
@@ -218,7 +238,7 @@ export default function DashboardPage() {
                         <CartesianGrid
                           vertical={false}
                           strokeDasharray="3 3"
-                          stroke="rgba(255,255,255,0.10)"
+                          stroke="rgba(255,255,255,0.08)"
                         />
                         <XAxis
                           dataKey="label"
@@ -227,9 +247,11 @@ export default function DashboardPage() {
                           tickLine={false}
                         />
                         <YAxis
+                          tickFormatter={formatCompactINR}
                           tick={{ fontSize: 11, fill: '#C5D6DB' }}
                           axisLine={false}
                           tickLine={false}
+                          width={48}
                         />
                         <Tooltip
                           cursor={{ fill: 'rgba(255,255,255,0.05)' }}
@@ -238,7 +260,7 @@ export default function DashboardPage() {
                             borderRadius: '0.5rem',
                             borderColor: 'rgba(255,255,255,0.2)',
                             backgroundColor: '#032429',
-                            color: '#F8FAFC',
+                            color: '#FFFFFF',
                             fontSize: '12px',
                           }}
                         />
@@ -246,7 +268,7 @@ export default function DashboardPage() {
                           dataKey="total"
                           fill="#2DD4BF"
                           radius={[4, 4, 0, 0]}
-                          maxBarSize={42}
+                          maxBarSize={44}
                         />
                       </BarChart>
                     </ResponsiveContainer>
@@ -256,13 +278,13 @@ export default function DashboardPage() {
             </Card>
           )}
 
-          {/* Expiring Memberships */}
-          <Card>
+          {/* Expiring Renewals */}
+          <Card className="animate-fade-up delay-2 overflow-hidden">
             <CardHeader className="flex-row items-center justify-between">
               <div>
-                <CardTitle>Expiring in Next 7 Days</CardTitle>
+                <CardTitle>Renewals Due (Next 7 Days)</CardTitle>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Members due for renewal before access lapses
+                  Follow up before membership access expires
                 </p>
               </div>
               <Link
@@ -275,7 +297,7 @@ export default function DashboardPage() {
             <CardContent className="p-0">
               {expiringQuery.isLoading ? (
                 <div className="p-5">
-                  <TableSkeleton rows={4} columns={3} />
+                  <TableSkeleton rows={3} columns={3} />
                 </div>
               ) : expiringQuery.isError ? (
                 <div className="p-5">
@@ -296,24 +318,27 @@ export default function DashboardPage() {
                   {(expiringQuery.data ?? []).map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
+                      className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--bg-hover)]"
                     >
-                      <div className="min-w-0">
-                        <Link
-                          to={`/members/${item.member_id}`}
-                          className="truncate text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-                        >
-                          {item.member_name}
-                        </Link>
-                        <p className="text-xs text-[var(--text-muted)]">
-                          {item.plan_name} · Ends {formatDate(item.end_date)}
-                        </p>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <MemberAvatar fullName={item.member_name} photoPath={null} size="sm" />
+                        <div className="min-w-0">
+                          <Link
+                            to={`/members/${item.member_id}`}
+                            className="truncate text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+                          >
+                            {item.member_name}
+                          </Link>
+                          <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                            {item.plan_name} · Ends {formatDate(item.end_date)}
+                          </p>
+                        </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2.5">
                         <StatusBadge status={item.status} />
                         <Link
                           to={`/members/${item.member_id}`}
-                          className="rounded border border-[var(--border-hairline)] px-2 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                          className="rounded-md border border-[var(--border-strong)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-white hover:text-[#032030]"
                         >
                           Renew
                         </Link>
@@ -326,9 +351,9 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Right Ledger: Recent Collections */}
-        <div className="lg:col-span-5">
-          <Card>
+        {/* Right Activity Column: Recent Collections */}
+        <div className="xl:col-span-4">
+          <Card className="animate-fade-up delay-2 overflow-hidden">
             <CardHeader className="flex-row items-center justify-between">
               <div>
                 <CardTitle>Recent Collections</CardTitle>
@@ -365,22 +390,27 @@ export default function DashboardPage() {
                   {(recentPaymentsQuery.data ?? []).map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
+                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-hover)]"
                     >
-                      <div className="min-w-0">
-                        <Link
-                          to={`/members/${p.member_id}`}
-                          className="truncate text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-                        >
-                          {p.member_name}
-                        </Link>
-                        <p className="truncate text-xs text-[var(--text-muted)]">
-                          {p.plan_name} ·{' '}
-                          <span className="font-mono-code uppercase">{p.method.replace('_', ' ')}</span>{' '}
-                          · {formatDateTime(p.paid_at)}
-                        </p>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <MemberAvatar fullName={p.member_name} photoPath={null} size="sm" />
+                        <div className="min-w-0">
+                          <Link
+                            to={`/members/${p.member_id}`}
+                            className="truncate text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+                          >
+                            {p.member_name}
+                          </Link>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                            <span className="rounded bg-white/10 px-1.5 py-0.2 font-mono-code uppercase text-[var(--text-secondary)]">
+                              {p.method.replace('_', ' ')}
+                            </span>
+                            <span>{p.plan_name}</span>
+                            <span>· {formatDateTime(p.paid_at)}</span>
+                          </div>
+                        </div>
                       </div>
-                      <span className="shrink-0 text-sm font-semibold text-[#027A48] tabular-nums dark:text-[#6CE9A6]">
+                      <span className="shrink-0 text-sm font-semibold text-emerald-300 tabular-nums">
                         {formatINR(p.amount)}
                       </span>
                     </div>

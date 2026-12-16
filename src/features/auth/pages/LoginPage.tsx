@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, KeyRound, Loader2, Lock, MailCheck, User } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
-import ironvaultLogo from '@/assets/ironvault-logo.png';
+import ultronLogo from '@/assets/ultron-logo.png';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { getErrorMessage } from '@/lib/errors';
 import {
@@ -81,11 +81,11 @@ export default function LoginPage() {
     >
       <div className="relative z-10 grid w-full max-w-4xl items-center gap-10 lg:grid-cols-12 lg:gap-14">
         {/* Brand Showcase Column */}
-        <div className="flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
-          <div className="overflow-hidden rounded-2xl border border-white/15 bg-white p-2 shadow-2xl sm:rounded-3xl sm:p-3">
+        <div className="animate-fade-up flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
+          <div className="animate-float-subtle overflow-hidden rounded-2xl border border-white/15 bg-white p-2 shadow-2xl transition-transform duration-300 hover:scale-[1.02] sm:rounded-3xl sm:p-3">
             <img
-              src={ironvaultLogo}
-              alt="IRONVAULT GYM — Since 2026"
+              src={ultronLogo}
+              alt="ULTRON GYM — Since 2026"
               className="h-24 w-auto rounded-xl object-contain sm:h-40 lg:h-52 lg:rounded-2xl"
             />
           </div>
@@ -101,7 +101,7 @@ export default function LoginPage() {
         </div>
 
         {/* Login / Reset Form Column */}
-        <div className="mx-auto w-full max-w-[380px] space-y-5 lg:col-span-6">
+        <div className="animate-fade-up delay-2 mx-auto w-full max-w-[380px] space-y-5 lg:col-span-6">
           {!isSupabaseConfigured && (
             <div
               role="alert"
@@ -139,8 +139,8 @@ export default function LoginPage() {
               <div className="space-y-5">
                 {/* Email / Username Pill with Left White Icon Circle */}
                 <div>
-                  <div className="relative flex h-13 items-center rounded-full bg-white/22 transition-colors focus-within:bg-white/28">
-                    <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm">
+                  <div className="group relative flex h-13 items-center rounded-full bg-white/22 transition-all duration-200 focus-within:bg-white/28 focus-within:ring-2 focus-within:ring-white/30 hover:bg-white/26">
+                    <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm transition-transform duration-200 group-focus-within:scale-105">
                       <User className="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
                     </div>
                     <input
@@ -161,7 +161,7 @@ export default function LoginPage() {
 
                 {/* Password Pill with Right White Icon Circle */}
                 <div>
-                  <div className="relative flex h-13 items-center rounded-full bg-white/22 transition-colors focus-within:bg-white/28">
+                  <div className="group relative flex h-13 items-center rounded-full bg-white/22 transition-all duration-200 focus-within:bg-white/28 focus-within:ring-2 focus-within:ring-white/30 hover:bg-white/26">
                     <input
                       type="password"
                       autoComplete="current-password"
@@ -170,7 +170,7 @@ export default function LoginPage() {
                       className="h-full w-full bg-transparent pr-4 pl-6 text-sm font-medium text-white placeholder:text-white/55 focus:outline-none"
                       {...loginForm.register('password')}
                     />
-                    <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm">
+                    <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm transition-transform duration-200 group-focus-within:scale-105">
                       <Lock className="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
                     </div>
                   </div>
@@ -186,7 +186,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={!isSupabaseConfigured || loginForm.formState.isSubmitting}
-                  className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-bold tracking-[0.08em] text-[#032030] uppercase shadow-sm transition-all hover:bg-white/92 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-60"
+                  className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-bold tracking-[0.08em] text-[#032030] uppercase shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/95 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-60"
                 >
                   {loginForm.formState.isSubmitting && (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

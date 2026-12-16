@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/States';
+import { MemberAvatar } from '@/features/members/components/MemberAvatar';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryKeys';
 import { downloadCsv } from '@/lib/csv';
@@ -29,6 +30,13 @@ import {
 import { getErrorMessage } from '@/lib/errors';
 
 type ReportTab = 'memberships' | 'attendance' | 'revenue';
+
+function formatCompactINR(value: number): string {
+  if (value === 0) return '₹0';
+  if (value >= 100000) return `₹${(value / 100000).toFixed(1).replace(/\.0$/, '')}L`;
+  if (value >= 1000) return `₹${Math.round(value / 1000)}k`;
+  return `₹${value}`;
+}
 
 export default function ReportsPage() {
   const { isAdmin } = useAuth();
@@ -318,12 +326,17 @@ export default function ReportsPage() {
                       {(membershipsQuery.data ?? []).map((r) => (
                         <tr key={r.id} className="hover:bg-[var(--bg-subtle)]">
                           <td className="px-4 py-3">
-                            <p className="font-medium text-[var(--text-primary)]">
-                              {r.member_name}
-                            </p>
-                            <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                              {r.member_code}
-                            </p>
+                            <div className="flex items-center gap-2.5">
+                              <MemberAvatar fullName={r.member_name} photoPath={null} size="sm" />
+                              <div>
+                                <p className="font-medium text-[var(--text-primary)]">
+                                  {r.member_name}
+                                </p>
+                                <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                                  {r.member_code}
+                                </p>
+                              </div>
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-[var(--text-secondary)]">{r.plan_name}</td>
                           <td className="px-4 py-3 text-xs text-[var(--text-secondary)] tabular-nums">
@@ -504,9 +517,11 @@ export default function ReportsPage() {
                           tickLine={false}
                         />
                         <YAxis
+                          tickFormatter={formatCompactINR}
                           tick={{ fontSize: 11, fill: tickColor }}
                           axisLine={false}
                           tickLine={false}
+                          width={48}
                         />
                         <Tooltip
                           contentStyle={tooltipStyle}
