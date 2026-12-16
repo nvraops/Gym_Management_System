@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, Dumbbell, KeyRound, MailCheck } from 'lucide-react';
+import { AlertTriangle, KeyRound, Loader2, Lock, MailCheck, User } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import ironvaultLogo from '@/assets/ironvault-logo.png';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { getErrorMessage } from '@/lib/errors';
 import {
@@ -74,160 +73,217 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 py-8 dark:bg-slate-950">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-600 text-white shadow-md dark:bg-orange-500">
-            <Dumbbell className="h-6 w-6" aria-hidden="true" />
+    <div
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10 sm:px-8"
+      style={{
+        background: 'linear-gradient(135deg, #022C30 0%, #022C30 50%, #032030 50.05%, #032030 100%)',
+      }}
+    >
+      <div className="relative z-10 grid w-full max-w-4xl items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        {/* Brand Showcase Column */}
+        <div className="flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
+          <div className="overflow-hidden rounded-2xl border border-white/15 bg-white p-2 shadow-2xl sm:rounded-3xl sm:p-3">
+            <img
+              src={ironvaultLogo}
+              alt="IRONVAULT GYM — Since 2026"
+              className="h-24 w-auto rounded-xl object-contain sm:h-40 lg:h-52 lg:rounded-2xl"
+            />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            IronPulse Gym
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Staff &amp; Administration Portal
-          </p>
-        </div>
 
-        {!isSupabaseConfigured && (
-          <div
-            role="alert"
-            className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
-          >
-            <p className="font-semibold">Supabase environment not configured</p>
-            <p className="mt-1 text-xs">
-              Copy <code className="rounded bg-amber-100 px-1 py-0.5 dark:bg-amber-900">.env.example</code> to{' '}
-              <code className="rounded bg-amber-100 px-1 py-0.5 dark:bg-amber-900">.env</code> and set{' '}
-              <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>.
+          <div className="mt-4 space-y-1 sm:mt-5 sm:space-y-1.5">
+            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#2DD4BF] uppercase sm:text-xs">
+              Operations &amp; Front Desk
+            </p>
+            <p className="hidden max-w-xs text-sm leading-relaxed text-white/75 sm:block">
+              Member check-ins, plan renewals, and INR fee collections in one place.
             </p>
           </div>
-        )}
+        </div>
 
-        {inactiveNotice && (
-          <div
-            role="alert"
-            className="flex items-start gap-3 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
-          >
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
-            <div>
-              <p className="font-semibold">Account Inactive</p>
-              <p className="mt-0.5 text-xs leading-relaxed">{inactiveNotice}</p>
+        {/* Login / Reset Form Column */}
+        <div className="mx-auto w-full max-w-[380px] space-y-5 lg:col-span-6">
+          {!isSupabaseConfigured && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-amber-300/30 bg-amber-950/50 p-4 text-xs text-amber-100"
+            >
+              <p className="font-semibold">Supabase environment not configured</p>
+              <p className="mt-1 opacity-90">
+                Copy <code className="font-mono-code">.env.example</code> to{' '}
+                <code className="font-mono-code">.env</code> and set{' '}
+                <code className="font-mono-code">VITE_SUPABASE_URL</code> and{' '}
+                <code className="font-mono-code">VITE_SUPABASE_PUBLISHABLE_KEY</code>.
+              </p>
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          {!forgotMode ? (
-            <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4" noValidate>
+          {inactiveNotice && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-2xl border border-rose-300/30 bg-rose-950/50 p-4 text-xs text-rose-100"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
               <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Sign in</h2>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  Invite-only access. Contact an admin if you need an account.
-                </p>
+                <p className="font-semibold">Account Inactive</p>
+                <p className="mt-0.5 opacity-90">{inactiveNotice}</p>
+              </div>
+            </div>
+          )}
+
+          {!forgotMode ? (
+            <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-6" noValidate>
+              <h1 className="text-center text-2xl font-bold tracking-[0.06em] text-white uppercase sm:text-[28px]">
+                USER LOGIN
+              </h1>
+
+              <div className="space-y-5">
+                {/* Email / Username Pill with Left White Icon Circle */}
+                <div>
+                  <div className="relative flex h-13 items-center rounded-full bg-white/22 transition-colors focus-within:bg-white/28">
+                    <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm">
+                      <User className="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
+                    </div>
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      placeholder="Email / Username"
+                      aria-label="Email address"
+                      className="h-full w-full bg-transparent pr-6 pl-4 text-sm font-medium text-white placeholder:text-white/55 focus:outline-none"
+                      {...loginForm.register('email')}
+                    />
+                  </div>
+                  {loginForm.formState.errors.email?.message && (
+                    <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-rose-300">
+                      {loginForm.formState.errors.email.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Password Pill with Right White Icon Circle */}
+                <div>
+                  <div className="relative flex h-13 items-center rounded-full bg-white/22 transition-colors focus-within:bg-white/28">
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      placeholder="Password"
+                      aria-label="Password"
+                      className="h-full w-full bg-transparent pr-4 pl-6 text-sm font-medium text-white placeholder:text-white/55 focus:outline-none"
+                      {...loginForm.register('password')}
+                    />
+                    <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm">
+                      <Lock className="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
+                    </div>
+                  </div>
+                  {loginForm.formState.errors.password?.message && (
+                    <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-rose-300">
+                      {loginForm.formState.errors.password.message}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <Input
-                label="Email address"
-                type="email"
-                autoComplete="email"
-                placeholder="staff@yourgym.in"
-                error={loginForm.formState.errors.email?.message}
-                {...loginForm.register('email')}
-              />
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={!isSupabaseConfigured || loginForm.formState.isSubmitting}
+                  className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-bold tracking-[0.08em] text-[#032030] uppercase shadow-sm transition-all hover:bg-white/92 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-60"
+                >
+                  {loginForm.formState.isSubmitting && (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  )}
+                  LOGIN
+                </button>
+              </div>
 
-              <Input
-                label="Password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                error={loginForm.formState.errors.password?.message}
-                {...loginForm.register('password')}
-              />
-
-              <div className="flex items-center justify-end">
+              <div className="text-center">
                 <button
                   type="button"
                   onClick={() => {
                     setForgotMode(true);
                     setResetSent(false);
                   }}
-                  className="text-xs font-medium text-orange-600 hover:text-orange-700 focus-visible:outline-2 focus-visible:outline-orange-500 dark:text-orange-400 dark:hover:text-orange-300"
+                  className="text-xs font-medium text-white/65 transition-colors hover:text-white"
                 >
                   Forgot password?
                 </button>
               </div>
-
-              <Button
-                type="submit"
-                className="w-full"
-                loading={loginForm.formState.isSubmitting}
-                disabled={!isSupabaseConfigured}
-              >
-                Sign in
-              </Button>
             </form>
           ) : (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-                  Reset password
-                </h2>
+            <div className="space-y-6">
+              <div className="flex items-center justify-center gap-2 text-center">
+                <KeyRound className="h-5 w-5 text-white/80" aria-hidden="true" />
+                <h1 className="text-2xl font-bold tracking-[0.06em] text-white uppercase">
+                  RESET PASSWORD
+                </h1>
               </div>
 
               {resetSent ? (
-                <div className="space-y-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">
-                  <div className="flex items-center gap-2 font-medium">
-                    <MailCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                    <span>Password reset email sent</span>
-                  </div>
-                  <p className="text-xs">
+                <div className="space-y-5 rounded-3xl bg-white/12 p-6 text-center text-white">
+                  <MailCheck className="mx-auto h-8 w-8 text-emerald-300" />
+                  <p className="text-sm font-medium">Password reset email sent</p>
+                  <p className="text-xs text-white/75">
                     Follow the link in your email to open the password update screen.
                   </p>
-                  <Button
-                    variant="outline"
-                    className="w-full"
+                  <button
+                    type="button"
                     onClick={() => {
                       setForgotMode(false);
                       setResetSent(false);
                     }}
+                    className="flex h-12 w-full items-center justify-center rounded-full bg-white text-xs font-bold tracking-[0.08em] text-[#032030] uppercase hover:bg-white/92"
                   >
-                    Back to sign in
-                  </Button>
+                    Back to Login
+                  </button>
                 </div>
               ) : (
                 <form
                   onSubmit={forgotForm.handleSubmit(handleForgotPassword)}
-                  className="space-y-4"
+                  className="space-y-5"
                   noValidate
                 >
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Enter your registered staff email and we will send you a password reset link.
+                  <p className="text-center text-xs text-white/75">
+                    Enter your registered staff email and we will send a reset link.
                   </p>
-                  <Input
-                    label="Email address"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="staff@yourgym.in"
-                    error={forgotForm.formState.errors.email?.message}
-                    {...forgotForm.register('email')}
-                  />
-                  <div className="flex gap-2">
-                    <Button
+
+                  <div>
+                    <div className="relative flex h-13 items-center rounded-full bg-white/22 transition-colors focus-within:bg-white/28">
+                      <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm">
+                        <User className="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
+                      </div>
+                      <input
+                        type="email"
+                        autoComplete="email"
+                        placeholder="staff@yourgym.in"
+                        aria-label="Email address"
+                        className="h-full w-full bg-transparent pr-6 pl-4 text-sm font-medium text-white placeholder:text-white/55 focus:outline-none"
+                        {...forgotForm.register('email')}
+                      />
+                    </div>
+                    {forgotForm.formState.errors.email?.message && (
+                      <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-rose-300">
+                        {forgotForm.formState.errors.email.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex gap-3 pt-1">
+                    <button
                       type="button"
-                      variant="outline"
-                      className="flex-1"
                       onClick={() => setForgotMode(false)}
+                      className="flex h-12 flex-1 items-center justify-center rounded-full border border-white/30 text-xs font-bold tracking-[0.06em] text-white uppercase hover:bg-white/10"
                     >
                       Back
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       type="submit"
-                      className="flex-1"
-                      loading={forgotForm.formState.isSubmitting}
-                      disabled={!isSupabaseConfigured}
+                      disabled={!isSupabaseConfigured || forgotForm.formState.isSubmitting}
+                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-xs font-bold tracking-[0.06em] text-[#032030] uppercase hover:bg-white/92 disabled:opacity-60"
                     >
-                      Send reset link
-                    </Button>
+                      {forgotForm.formState.isSubmitting && (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      )}
+                      Send Link
+                    </button>
                   </div>
                 </form>
               )}

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/States';
@@ -85,9 +85,9 @@ export default function MemberDetailPage() {
       <div className="space-y-4">
         <Link
           to="/members"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           Back to members
         </Link>
         <ErrorState
@@ -151,157 +151,159 @@ export default function MemberDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
+      <div>
         <Link
           to="/members"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           Back to members
         </Link>
       </div>
 
-      {/* Member Header Card */}
-      <Card>
-        <CardContent className="space-y-5">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-            <div className="flex items-start gap-4">
-              <MemberAvatar fullName={member.full_name} photoPath={member.photo_path} size="lg" />
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                    {member.full_name}
-                  </h1>
-                  <StatusBadge status={isArchived ? 'cancelled' : member.membership_status} />
-                  {isArchived && (
-                    <span className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                      Archived on {formatDate(member.archived_at)}
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm font-mono text-slate-500 dark:text-slate-400">
-                  {member.member_code} · Joined {formatDate(member.joined_on)}
-                </p>
-                <div className="flex flex-wrap gap-x-5 gap-y-1.5 pt-1 text-xs text-slate-600 dark:text-slate-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Phone className="h-3.5 w-3.5 text-slate-400" />
-                    {member.phone}
+      {/* Member Profile Sheet */}
+      <Card className="overflow-hidden">
+        <div className="flex flex-col gap-5 p-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex items-start gap-4">
+            <MemberAvatar fullName={member.full_name} photoPath={member.photo_path} size="lg" />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  {member.full_name}
+                </h1>
+                <StatusBadge status={isArchived ? 'cancelled' : member.membership_status} />
+                {isArchived && (
+                  <span className="text-xs font-medium text-[#B42318] dark:text-[#FDA29B]">
+                    Archived on {formatDate(member.archived_at)}
                   </span>
-                  {member.email && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Mail className="h-3.5 w-3.5 text-slate-400" />
-                      {member.email}
-                    </span>
-                  )}
-                  {member.address && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                      {member.address}
-                    </span>
-                  )}
-                  {member.emergency_contact && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <ShieldAlert className="h-3.5 w-3.5 text-slate-400" />
-                      Emergency: {member.emergency_contact}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {!isArchived && (
-              <div className="flex flex-wrap gap-2">
-                {isCheckedInToday ? (
-                  <Button
-                    variant="secondary"
-                    onClick={() => void handleCheckOut()}
-                    loading={checkOut.isPending}
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Check Out
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    onClick={() => void handleCheckIn()}
-                    loading={checkIn.isPending}
-                  >
-                    <LogIn className="h-4 w-4" />
-                    Check In
-                  </Button>
-                )}
-
-                <Button onClick={() => setAssignOpen(true)}>
-                  <PlusCircle className="h-4 w-4" />
-                  {member.current_membership_id ? 'Renew / Assign Plan' : 'Assign Plan'}
-                </Button>
-
-                {defaultPayable !== undefined && (
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      setPayPreset({
-                        id: defaultPayable.id,
-                        member_id: member.id,
-                        member_name: member.full_name,
-                        member_code: member.member_code,
-                        plan_name: defaultPayable.plan_name,
-                        balance: defaultPayable.balance,
-                      })
-                    }
-                  >
-                    <CreditCard className="h-4 w-4" />
-                    Record Payment
-                  </Button>
-                )}
-
-                <Button variant="ghost" onClick={() => setEditOpen(true)}>
-                  <Edit className="h-4 w-4" />
-                  Edit
-                </Button>
-
-                {isAdmin && (
-                  <Button variant="danger" onClick={() => setArchiveOpen(true)}>
-                    <Trash2 className="h-4 w-4" />
-                    Delete
-                  </Button>
                 )}
               </div>
-            )}
+              <p className="font-mono-code text-xs text-[var(--text-muted)]">
+                {member.member_code} · Joined {formatDate(member.joined_on)}
+              </p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5 pt-1 text-xs text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-1.5 font-mono-code">
+                  <Phone className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                  {member.phone}
+                </span>
+                {member.email && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Mail className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    {member.email}
+                  </span>
+                )}
+                {member.address && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    {member.address}
+                  </span>
+                )}
+                {member.emergency_contact && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldAlert className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    Emergency: {member.emergency_contact}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3 dark:border-slate-800">
-            <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Current Plan</p>
-              <p className="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
-                {member.current_plan_name ?? 'No active plan'}
-              </p>
+          {!isArchived && (
+            <div className="flex flex-wrap gap-2">
+              {isCheckedInToday ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void handleCheckOut()}
+                  loading={checkOut.isPending}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Check Out
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void handleCheckIn()}
+                  loading={checkIn.isPending}
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  Check In
+                </Button>
+              )}
+
+              <Button size="sm" onClick={() => setAssignOpen(true)}>
+                <PlusCircle className="h-3.5 w-3.5" />
+                {member.current_membership_id ? 'Renew / Assign Plan' : 'Assign Plan'}
+              </Button>
+
+              {defaultPayable !== undefined && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    setPayPreset({
+                      id: defaultPayable.id,
+                      member_id: member.id,
+                      member_name: member.full_name,
+                      member_code: member.member_code,
+                      plan_name: defaultPayable.plan_name,
+                      balance: defaultPayable.balance,
+                    })
+                  }
+                >
+                  <CreditCard className="h-3.5 w-3.5" />
+                  Record Payment
+                </Button>
+              )}
+
+              <Button size="sm" variant="ghost" onClick={() => setEditOpen(true)}>
+                <Edit className="h-3.5 w-3.5" />
+                Edit
+              </Button>
+
+              {isAdmin && (
+                <Button size="sm" variant="danger" onClick={() => setArchiveOpen(true)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete
+                </Button>
+              )}
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Valid Until</p>
-              <p className="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
-                {formatDate(member.end_date)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Total Balance Due</p>
-              <p
-                className={`mt-1 text-base font-bold ${
-                  member.balance_due > 0
-                    ? 'text-orange-600 dark:text-orange-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-                }`}
-              >
-                {formatINR(member.balance_due)}
-              </p>
-            </div>
+          )}
+        </div>
+
+        {/* Hairline Summary Strip */}
+        <div className="grid divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-5 py-3.5">
+            <p className="text-xs text-[var(--text-muted)]">Current Plan</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
+              {member.current_plan_name ?? 'No active plan'}
+            </p>
           </div>
-        </CardContent>
+          <div className="px-5 py-3.5">
+            <p className="text-xs text-[var(--text-muted)]">Valid Until</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+              {formatDate(member.end_date)}
+            </p>
+          </div>
+          <div className="px-5 py-3.5">
+            <p className="text-xs text-[var(--text-muted)]">Total Balance Due</p>
+            <p
+              className={`mt-1 text-sm font-semibold tabular-nums ${
+                member.balance_due > 0
+                  ? 'text-[var(--accent)]'
+                  : 'text-[#027A48] dark:text-[#6CE9A6]'
+              }`}
+            >
+              {formatINR(member.balance_due)}
+            </p>
+          </div>
+        </div>
       </Card>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 dark:border-slate-800">
-        <nav className="-mb-px flex gap-6" aria-label="Member record tabs">
+      <div className="border-b border-[var(--border-hairline)]">
+        <nav className="-mb-px flex gap-4 overflow-x-auto sm:gap-6" aria-label="Member record tabs">
           {(
             [
               { id: 'memberships', label: 'Memberships', count: membershipsQuery.data?.length },
@@ -313,15 +315,15 @@ export default function MemberDetailPage() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`border-b-2 pb-3 text-sm font-medium transition-colors ${
+              className={`border-b-2 pb-2.5 text-sm font-medium transition-colors ${
                 tab === item.id
-                  ? 'border-orange-600 text-orange-600 dark:border-orange-400 dark:text-orange-400'
-                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                  ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               {item.label}
               {typeof item.count === 'number' && (
-                <span className="ml-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="ml-1.5 rounded bg-[var(--bg-rail)] px-1.5 py-0.5 font-mono-code text-[11px] text-[var(--text-secondary)]">
                   {item.count}
                 </span>
               )}
@@ -345,83 +347,88 @@ export default function MemberDetailPage() {
               title="No memberships yet"
               description="Assign a monthly, quarterly, or yearly plan to get started."
               action={
-                !isArchived && <Button onClick={() => setAssignOpen(true)}>Assign Plan</Button>
+                !isArchived && (
+                  <Button size="sm" onClick={() => setAssignOpen(true)}>
+                    Assign Plan
+                  </Button>
+                )
               }
             />
           ) : (
-            <div className="space-y-3">
+            <Card className="divide-y divide-[var(--border-hairline)] overflow-hidden">
               {(membershipsQuery.data ?? []).map((ms) => (
-                <Card key={ms.id} className="p-4">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-slate-900 dark:text-slate-100">
-                          {ms.plan_name}
-                        </h3>
-                        <StatusBadge status={ms.status} />
-                        <StatusBadge status={ms.payment_status} />
-                      </div>
-                      <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {formatDate(ms.start_date)} → {formatDate(ms.end_date)}
+                <div
+                  key={ms.id}
+                  className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                        {ms.plan_name}
+                      </h3>
+                      <StatusBadge status={ms.status} />
+                      <StatusBadge status={ms.payment_status} />
+                    </div>
+                    <p className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] tabular-nums">
+                      <Calendar className="h-3.5 w-3.5" />
+                      {formatDate(ms.start_date)} → {formatDate(ms.end_date)}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-5 text-sm">
+                    <div>
+                      <p className="text-[11px] text-[var(--text-muted)]">Net</p>
+                      <p className="font-medium text-[var(--text-primary)] tabular-nums">
+                        {formatINR(ms.net_amount)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[var(--text-muted)]">Paid</p>
+                      <p className="font-medium text-[#027A48] tabular-nums dark:text-[#6CE9A6]">
+                        {formatINR(ms.paid_amount)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[var(--text-muted)]">Balance</p>
+                      <p className="font-semibold text-[var(--accent)] tabular-nums">
+                        {formatINR(ms.balance)}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4 text-sm">
-                      <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Net</p>
-                        <p className="font-medium text-slate-900 dark:text-slate-100">
-                          {formatINR(ms.net_amount)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Paid</p>
-                        <p className="font-medium text-emerald-600 dark:text-emerald-400">
-                          {formatINR(ms.paid_amount)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Balance</p>
-                        <p className="font-semibold text-orange-600 dark:text-orange-400">
-                          {formatINR(ms.balance)}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {ms.status !== 'cancelled' && ms.balance > 0 && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              setPayPreset({
-                                id: ms.id,
-                                member_id: member.id,
-                                member_name: member.full_name,
-                                member_code: member.member_code,
-                                plan_name: ms.plan_name,
-                                balance: ms.balance,
-                              })
-                            }
-                          >
-                            Pay
-                          </Button>
-                        )}
-                        {isAdmin && ms.status !== 'cancelled' && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
-                            onClick={() => setCancelMsId(ms.id)}
-                          >
-                            Cancel
-                          </Button>
-                        )}
-                      </div>
+                    <div className="flex items-center gap-1.5">
+                      {ms.status !== 'cancelled' && ms.balance > 0 && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            setPayPreset({
+                              id: ms.id,
+                              member_id: member.id,
+                              member_name: member.full_name,
+                              member_code: member.member_code,
+                              plan_name: ms.plan_name,
+                              balance: ms.balance,
+                            })
+                          }
+                        >
+                          Pay
+                        </Button>
+                      )}
+                      {isAdmin && ms.status !== 'cancelled' && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-[#B42318] hover:bg-[#FEF3F2] dark:text-[#FDA29B] dark:hover:bg-[#450A0A]/50"
+                          onClick={() => setCancelMsId(ms.id)}
+                        >
+                          Cancel
+                        </Button>
+                      )}
                     </div>
                   </div>
-                </Card>
+                </div>
               ))}
-            </div>
+            </Card>
           )}
         </div>
       )}
@@ -441,76 +448,77 @@ export default function MemberDetailPage() {
               description="Payments for this member's plans will appear here."
             />
           ) : (
-            <div className="space-y-3">
+            <Card className="divide-y divide-[var(--border-hairline)] overflow-hidden">
               {(paymentsQuery.data ?? []).map((p) => (
-                <Card key={p.id} className="p-4">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">
-                          {formatINR(p.amount)}
-                        </span>
-                        <StatusBadge status={p.status} />
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-xs uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                          {p.method.replace('_', ' ')}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        {p.plan_name} · {formatDateTime(p.paid_at)}
-                        {p.reference_no ? ` · Ref: ${p.reference_no}` : ''}
-                      </p>
-                      {p.void_reason && (
-                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                          Void reason: {p.void_reason}
-                        </p>
-                      )}
+                <div
+                  key={p.id}
+                  className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+                        {formatINR(p.amount)}
+                      </span>
+                      <StatusBadge status={p.status} />
+                      <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono-code text-[11px] uppercase text-[var(--text-secondary)]">
+                        {p.method.replace('_', ' ')}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      {p.plan_name} · {formatDateTime(p.paid_at)}
+                      {p.reference_no ? ` · Ref: ${p.reference_no}` : ''}
+                    </p>
+                    {p.void_reason && (
+                      <p className="mt-1 text-xs text-[#B42318] dark:text-[#FDA29B]">
+                        Void reason: {p.void_reason}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setReceipt({
+                          id: p.id,
+                          member_name: member.full_name,
+                          member_code: member.member_code,
+                          plan_name: p.plan_name,
+                          membership_start: p.membership_start,
+                          membership_end: p.membership_end,
+                          amount: p.amount,
+                          method: p.method,
+                          reference_no: p.reference_no,
+                          paid_at: p.paid_at,
+                          status: p.status,
+                          void_reason: p.void_reason,
+                        })
+                      }
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      Receipt
+                    </Button>
+                    {isAdmin && p.status === 'completed' && (
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
+                        className="text-[#B42318] hover:bg-[#FEF3F2] dark:text-[#FDA29B] dark:hover:bg-[#450A0A]/50"
                         onClick={() =>
-                          setReceipt({
+                          setVoidTarget({
                             id: p.id,
-                            member_name: member.full_name,
-                            member_code: member.member_code,
-                            plan_name: p.plan_name,
-                            membership_start: p.membership_start,
-                            membership_end: p.membership_end,
                             amount: p.amount,
-                            method: p.method,
-                            reference_no: p.reference_no,
-                            paid_at: p.paid_at,
-                            status: p.status,
-                            void_reason: p.void_reason,
+                            member_name: member.full_name,
+                            member_id: member.id,
                           })
                         }
                       >
-                        <Printer className="h-3.5 w-3.5" />
-                        Receipt
+                        Void
                       </Button>
-                      {isAdmin && p.status === 'completed' && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
-                          onClick={() =>
-                            setVoidTarget({
-                              id: p.id,
-                              amount: p.amount,
-                              member_name: member.full_name,
-                              member_id: member.id,
-                            })
-                          }
-                        >
-                          Void
-                        </Button>
-                      )}
-                    </div>
+                    )}
                   </div>
-                </Card>
+                </div>
               ))}
-            </div>
+            </Card>
           )}
         </div>
       )}
@@ -530,27 +538,25 @@ export default function MemberDetailPage() {
               description="Check-ins and check-outs for this member will appear here."
             />
           ) : (
-            <Card className="overflow-hidden">
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {(attendanceQuery.data ?? []).map((att) => (
-                  <div
-                    key={att.id}
-                    className="flex flex-col justify-between gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <p className="font-medium text-slate-900 dark:text-slate-100">
-                        In: {formatDateTime(att.check_in_at)}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {att.check_out_at
-                          ? `Out: ${formatDateTime(att.check_out_at)}`
-                          : 'Currently checked in'}
-                      </p>
-                    </div>
-                    <StatusBadge status={att.check_out_at ? 'completed' : 'active'} />
+            <Card className="divide-y divide-[var(--border-hairline)] overflow-hidden">
+              {(attendanceQuery.data ?? []).map((att) => (
+                <div
+                  key={att.id}
+                  className="flex flex-col justify-between gap-2 px-5 py-3.5 text-sm sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <p className="font-medium text-[var(--text-primary)] tabular-nums">
+                      In: {formatDateTime(att.check_in_at)}
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                      {att.check_out_at
+                        ? `Out: ${formatDateTime(att.check_out_at)}`
+                        : 'Currently checked in'}
+                    </p>
                   </div>
-                ))}
-              </div>
+                  <StatusBadge status={att.check_out_at ? 'completed' : 'active'} />
+                </div>
+              ))}
             </Card>
           )}
         </div>

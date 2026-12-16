@@ -6,7 +6,13 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/States';
-import { formatDate, formatDateTime, formatINR, getISTMonthsAgoStartISO, getISTTodayISO } from '@/lib/formatters';
+import {
+  formatDate,
+  formatDateTime,
+  formatINR,
+  getISTMonthsAgoStartISO,
+  getISTTodayISO,
+} from '@/lib/formatters';
 import { getErrorMessage } from '@/lib/errors';
 import type { PaymentMethod, PaymentStatus } from '@/types/database';
 import {
@@ -61,22 +67,21 @@ export default function PaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="text-xs font-medium text-[var(--text-muted)]">Fee Ledger</p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Payments &amp; Dues
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Collect outstanding balances, print receipts, and audit transaction history.
-          </p>
         </div>
         <Button
+          size="sm"
           onClick={() => {
             setPresetPayable(null);
             setRecordOpen(true);
           }}
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           Record Payment
         </Button>
       </div>
@@ -86,12 +91,12 @@ export default function PaymentsPage() {
         <CardHeader className="flex-row items-center justify-between">
           <div>
             <CardTitle>Outstanding Dues</CardTitle>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Non-cancelled memberships with remaining balance
             </p>
           </div>
           {duesQuery.data && duesQuery.data.length > 0 && (
-            <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-700 dark:bg-orange-950 dark:text-orange-300">
+            <span className="rounded-md border border-[#F2C3B5] bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent)] tabular-nums dark:border-[#7C2D12]">
               {duesQuery.data.length} pending
             </span>
           )}
@@ -105,7 +110,7 @@ export default function PaymentsPage() {
               onRetry={() => void duesQuery.refetch()}
             />
           ) : (duesQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-[var(--text-muted)]">
               No outstanding balances. All active and expired memberships are settled.
             </p>
           ) : (
@@ -113,26 +118,27 @@ export default function PaymentsPage() {
               {(duesQuery.data ?? []).map((due) => (
                 <div
                   key={due.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"
+                  className="flex flex-col justify-between gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         to={`/members/${due.member_id}`}
-                        className="font-semibold text-slate-900 hover:text-orange-600 dark:text-slate-100 dark:hover:text-orange-400"
+                        className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
                       >
                         {due.member_name}
                       </Link>
                       <StatusBadge status={due.payment_status} />
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {due.member_code} · {due.plan_name} (ends {formatDate(due.end_date)})
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                      <span className="font-mono-code">{due.member_code}</span> · {due.plan_name}{' '}
+                      (ends {formatDate(due.end_date)})
                     </p>
                   </div>
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5">
                     <div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Balance due</p>
-                      <p className="text-base font-bold text-orange-600 dark:text-orange-400">
+                      <p className="text-[11px] text-[var(--text-muted)]">Balance due</p>
+                      <p className="text-base font-semibold text-[var(--accent)] tabular-nums">
                         {formatINR(due.balance)}
                       </p>
                     </div>
@@ -160,11 +166,11 @@ export default function PaymentsPage() {
         </CardContent>
       </Card>
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Unified Transaction Ledger Sheet */}
+      <Card className="overflow-hidden">
+        <div className="grid gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
-            <label htmlFor="pay-from" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label htmlFor="pay-from" className="text-xs font-medium text-[var(--text-secondary)]">
               From date (IST)
             </label>
             <input
@@ -172,11 +178,11 @@ export default function PaymentsPage() {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+              className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)]"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="pay-to" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label htmlFor="pay-to" className="text-xs font-medium text-[var(--text-secondary)]">
               To date (IST)
             </label>
             <input
@@ -184,18 +190,18 @@ export default function PaymentsPage() {
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+              className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)]"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="pay-method" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label htmlFor="pay-method" className="text-xs font-medium text-[var(--text-secondary)]">
               Method
             </label>
             <select
               id="pay-method"
               value={method}
               onChange={(e) => setMethod(e.target.value as 'all' | PaymentMethod)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+              className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)]"
             >
               <option value="all">All Methods</option>
               <option value="cash">Cash</option>
@@ -205,14 +211,14 @@ export default function PaymentsPage() {
             </select>
           </div>
           <div className="space-y-1">
-            <label htmlFor="pay-status" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label htmlFor="pay-status" className="text-xs font-medium text-[var(--text-secondary)]">
               Status
             </label>
             <select
               id="pay-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as 'all' | PaymentStatus)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+              className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)]"
             >
               <option value="all">All Statuses</option>
               <option value="completed">Completed</option>
@@ -220,64 +226,65 @@ export default function PaymentsPage() {
             </select>
           </div>
         </div>
-      </Card>
 
-      {/* Payment History */}
-      {historyQuery.isLoading ? (
-        <TableSkeleton rows={6} columns={6} />
-      ) : historyQuery.isError ? (
-        <ErrorState
-          message={getErrorMessage(historyQuery.error)}
-          onRetry={() => void historyQuery.refetch()}
-        />
-      ) : (historyQuery.data ?? []).length === 0 ? (
-        <EmptyState
-          title="No payments match your filters"
-          description="Try widening the date range or resetting method/status filters."
-          icon={<CreditCard className="h-6 w-6" />}
-        />
-      ) : (
-        <>
-          <Card className="hidden overflow-hidden md:block">
-            <div className="overflow-x-auto">
+        {historyQuery.isLoading ? (
+          <div className="p-4">
+            <TableSkeleton rows={6} columns={6} />
+          </div>
+        ) : historyQuery.isError ? (
+          <div className="p-4">
+            <ErrorState
+              message={getErrorMessage(historyQuery.error)}
+              onRetry={() => void historyQuery.refetch()}
+            />
+          </div>
+        ) : (historyQuery.data ?? []).length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              title="No payments match your filters"
+              description="Try widening the date range or resetting method/status filters."
+              icon={<CreditCard className="h-5 w-5" />}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-muted)]">
                   <tr>
-                    <th className="px-4 py-3">Paid At (IST)</th>
-                    <th className="px-4 py-3">Member</th>
-                    <th className="px-4 py-3">Plan</th>
-                    <th className="px-4 py-3">Method</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
+                    <th className="px-4 py-2.5">Paid At (IST)</th>
+                    <th className="px-4 py-2.5">Member</th>
+                    <th className="px-4 py-2.5">Plan</th>
+                    <th className="px-4 py-2.5">Method</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5 text-right">Amount</th>
+                    <th className="px-4 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[var(--border-hairline)]">
                   {(historyQuery.data ?? []).map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                    <tr key={p.id} className="transition-colors hover:bg-[var(--bg-subtle)]">
+                      <td className="px-4 py-3 text-xs text-[var(--text-secondary)] tabular-nums">
                         {formatDateTime(p.paid_at)}
                       </td>
                       <td className="px-4 py-3">
                         <Link
                           to={`/members/${p.member_id}`}
-                          className="font-medium text-slate-900 hover:text-orange-600 dark:text-slate-100 dark:hover:text-orange-400"
+                          className="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
                         >
                           {p.member_name}
                         </Link>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
                           {p.member_code}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
-                        {p.plan_name}
-                      </td>
+                      <td className="px-4 py-3 text-[var(--text-secondary)]">{p.plan_name}</td>
                       <td className="px-4 py-3">
-                        <span className="uppercase text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <span className="font-mono-code text-xs font-medium uppercase text-[var(--text-secondary)]">
                           {p.method.replace('_', ' ')}
                         </span>
                         {p.reference_no && (
-                          <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
                             {p.reference_no}
                           </p>
                         )}
@@ -285,12 +292,12 @@ export default function PaymentsPage() {
                       <td className="px-4 py-3">
                         <StatusBadge status={p.status} />
                         {p.void_reason && (
-                          <p className="mt-0.5 max-w-44 truncate text-[11px] text-rose-600 dark:text-rose-400">
+                          <p className="mt-0.5 max-w-44 truncate text-[11px] text-[#B42318] dark:text-[#FDA29B]">
                             {p.void_reason}
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3 text-right font-semibold text-[var(--text-primary)] tabular-nums">
                         {formatINR(p.amount)}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -303,7 +310,7 @@ export default function PaymentsPage() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                              className="text-[#B42318] hover:bg-[#FEF3F2] dark:text-[#FDA29B] dark:hover:bg-[#450A0A]/50"
                               onClick={() =>
                                 setVoidTarget({
                                   id: p.id,
@@ -324,62 +331,62 @@ export default function PaymentsPage() {
                 </tbody>
               </table>
             </div>
-          </Card>
 
-          <div className="grid gap-3 md:hidden">
-            {(historyQuery.data ?? []).map((p) => (
-              <Card key={p.id} className="p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <Link
-                      to={`/members/${p.member_id}`}
-                      className="font-semibold text-slate-900 dark:text-slate-100"
-                    >
-                      {p.member_name}
-                    </Link>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {p.plan_name} · {formatDateTime(p.paid_at)}
-                    </p>
-                  </div>
-                  <StatusBadge status={p.status} />
-                </div>
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <div>
-                    <p className="text-base font-bold text-slate-900 dark:text-slate-100">
-                      {formatINR(p.amount)}
-                    </p>
-                    <p className="text-xs uppercase text-slate-500 dark:text-slate-400">
-                      {p.method.replace('_', ' ')}
-                      {p.reference_no ? ` · ${p.reference_no}` : ''}
-                    </p>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <Button size="sm" variant="outline" onClick={() => openReceipt(p)}>
-                      Receipt
-                    </Button>
-                    {isAdmin && p.status === 'completed' && (
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() =>
-                          setVoidTarget({
-                            id: p.id,
-                            amount: p.amount,
-                            member_name: p.member_name,
-                            member_id: p.member_id,
-                          })
-                        }
+            <div className="divide-y divide-[var(--border-hairline)] md:hidden">
+              {(historyQuery.data ?? []).map((p) => (
+                <div key={p.id} className="p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <Link
+                        to={`/members/${p.member_id}`}
+                        className="font-semibold text-[var(--text-primary)]"
                       >
-                        Void
+                        {p.member_name}
+                      </Link>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        {p.plan_name} · {formatDateTime(p.paid_at)}
+                      </p>
+                    </div>
+                    <StatusBadge status={p.status} />
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3">
+                    <div>
+                      <p className="text-base font-semibold text-[var(--text-primary)] tabular-nums">
+                        {formatINR(p.amount)}
+                      </p>
+                      <p className="font-mono-code text-[11px] uppercase text-[var(--text-muted)]">
+                        {p.method.replace('_', ' ')}
+                        {p.reference_no ? ` · ${p.reference_no}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <Button size="sm" variant="outline" onClick={() => openReceipt(p)}>
+                        Receipt
                       </Button>
-                    )}
+                      {isAdmin && p.status === 'completed' && (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() =>
+                            setVoidTarget({
+                              id: p.id,
+                              amount: p.amount,
+                              member_name: p.member_name,
+                              member_id: p.member_id,
+                            })
+                          }
+                        >
+                          Void
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </Card>
-            ))}
-          </div>
-        </>
-      )}
+              ))}
+            </div>
+          </>
+        )}
+      </Card>
 
       <RecordPaymentModal
         open={recordOpen}

@@ -32,6 +32,7 @@ export interface PaymentsFilterParams {
 export function usePaymentsHistory(filters: PaymentsFilterParams) {
   return useQuery({
     queryKey: queryKeys.payments({ ...filters }),
+    refetchInterval: 20_000,
     queryFn: async (): Promise<PaymentHistoryItem[]> => {
       let query = supabase
         .from('payments')
@@ -119,6 +120,7 @@ export function usePaymentsHistory(filters: PaymentsFilterParams) {
 export function useOutstandingDues() {
   return useQuery({
     queryKey: queryKeys.outstandingDues,
+    refetchInterval: 20_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('v_memberships')

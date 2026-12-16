@@ -26,10 +26,10 @@ export function MemberAvatar({
 
   const sizeClass =
     size === 'lg'
-      ? 'h-20 w-20 text-xl'
+      ? 'h-18 w-18 text-lg rounded-xl'
       : size === 'sm'
-        ? 'h-8 w-8 text-xs'
-        : 'h-10 w-10 text-sm';
+        ? 'h-8 w-8 text-[11px] rounded-md'
+        : 'h-9 w-9 text-xs rounded-lg';
 
   const initials = fullName
     .split(/\s+/)
@@ -43,7 +43,7 @@ export function MemberAvatar({
       <img
         src={signedUrl}
         alt={fullName}
-        className={`${sizeClass} shrink-0 rounded-full border border-slate-200 object-cover dark:border-slate-700`}
+        className={`${sizeClass} shrink-0 border border-[var(--border-hairline)] object-cover`}
       />
     );
   }
@@ -51,7 +51,7 @@ export function MemberAvatar({
   return (
     <div
       aria-hidden="true"
-      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-orange-100 font-semibold text-orange-700 dark:bg-orange-950 dark:text-orange-300`}
+      className={`${sizeClass} flex shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-rail)] font-semibold text-[var(--text-primary)]`}
     >
       {initials || 'M'}
     </div>

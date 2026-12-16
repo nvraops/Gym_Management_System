@@ -17,9 +17,9 @@ type SelectProps = FieldBaseProps & SelectHTMLAttributes<HTMLSelectElement>;
 type TextareaProps = FieldBaseProps & TextareaHTMLAttributes<HTMLTextAreaElement>;
 
 const baseFieldClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-2 focus:outline-orange-500/30 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-orange-400 dark:disabled:bg-slate-900';
+  'w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--text-primary)] focus:outline-2 focus:outline-[var(--accent)]/20 disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)]';
 
-const errorFieldClass = 'border-rose-500 focus:border-rose-500 focus:outline-rose-500/30';
+const errorFieldClass = 'border-[#D92D20] focus:border-[#D92D20] focus:outline-[#D92D20]/20';
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, hint, id, className = '', ...props }, ref) => {
@@ -31,7 +31,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={fieldId} className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+          <label
+            htmlFor={fieldId}
+            className="block text-xs font-medium text-[var(--text-secondary)]"
+          >
             {label}
           </label>
         )}
@@ -44,12 +47,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {hint && !error && (
-          <p id={hintId} className="text-xs text-slate-500 dark:text-slate-400">
+          <p id={hintId} className="text-xs text-[var(--text-muted)]">
             {hint}
           </p>
         )}
         {error && (
-          <p id={errorId} role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p id={errorId} role="alert" className="text-xs font-medium text-[#B42318] dark:text-[#FDA29B]">
             {error}
           </p>
         )}
@@ -68,7 +71,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={fieldId} className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+          <label
+            htmlFor={fieldId}
+            className="block text-xs font-medium text-[var(--text-secondary)]"
+          >
             {label}
           </label>
         )}
@@ -82,9 +88,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         >
           {children}
         </select>
-        {hint && !error && <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
+        {hint && !error && <p className="text-xs text-[var(--text-muted)]">{hint}</p>}
         {error && (
-          <p id={errorId} role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p id={errorId} role="alert" className="text-xs font-medium text-[#B42318] dark:text-[#FDA29B]">
             {error}
           </p>
         )}
@@ -103,7 +109,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={fieldId} className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+          <label
+            htmlFor={fieldId}
+            className="block text-xs font-medium text-[var(--text-secondary)]"
+          >
             {label}
           </label>
         )}
@@ -115,9 +124,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={`${baseFieldClass} ${error ? errorFieldClass : ''} ${className}`}
           {...props}
         />
-        {hint && !error && <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
+        {hint && !error && <p className="text-xs text-[var(--text-muted)]">{hint}</p>}
         {error && (
-          <p id={errorId} role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p id={errorId} role="alert" className="text-xs font-medium text-[#B42318] dark:text-[#FDA29B]">
             {error}
           </p>
         )}

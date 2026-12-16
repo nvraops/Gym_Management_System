@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Dumbbell } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { CheckCircle2, Loader2, Lock } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
 import { supabase } from '@/lib/supabase';
 import { getErrorMessage } from '@/lib/errors';
@@ -43,63 +41,97 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 py-8 dark:bg-slate-950">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-600 text-white shadow-md dark:bg-orange-500">
-            <Dumbbell className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Set New Password
-          </h1>
-        </div>
+    <div
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-12"
+      style={{
+        background: 'linear-gradient(135deg, #022C30 0%, #022C30 50%, #032030 50.05%, #032030 100%)',
+      }}
+    >
+      <div className="relative z-10 w-full max-w-[380px] space-y-6">
+        <h1 className="text-center text-2xl font-bold tracking-[0.06em] text-white uppercase sm:text-[28px]">
+          NEW PASSWORD
+        </h1>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          {completed ? (
-            <div className="space-y-4 text-center">
-              <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600 dark:text-emerald-400" />
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                Password updated successfully. Redirecting to sign in...
-              </p>
+        {completed ? (
+          <div className="space-y-4 rounded-3xl bg-white/12 p-6 text-center text-white">
+            <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-300" />
+            <p className="text-sm font-medium">
+              Password updated successfully. Redirecting to sign in...
+            </p>
+            <Link
+              to="/login"
+              className="inline-block text-xs font-semibold tracking-wide text-white/85 underline hover:text-white"
+            >
+              Go to sign in
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5" noValidate>
+            <div>
+              <div className="relative flex h-13 items-center rounded-full bg-white/22 transition-colors focus-within:bg-white/28">
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="New password (min 8 chars)"
+                  aria-label="New password"
+                  className="h-full w-full bg-transparent pr-4 pl-6 text-sm font-medium text-white placeholder:text-white/55 focus:outline-none"
+                  {...form.register('password')}
+                />
+                <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm">
+                  <Lock className="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
+                </div>
+              </div>
+              {form.formState.errors.password?.message && (
+                <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-rose-300">
+                  {form.formState.errors.password.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <div className="relative flex h-13 items-center rounded-full bg-white/22 transition-colors focus-within:bg-white/28">
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Confirm new password"
+                  aria-label="Confirm new password"
+                  className="h-full w-full bg-transparent pr-4 pl-6 text-sm font-medium text-white placeholder:text-white/55 focus:outline-none"
+                  {...form.register('confirmPassword')}
+                />
+                <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-white text-[#032030] shadow-sm">
+                  <Lock className="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
+                </div>
+              </div>
+              {form.formState.errors.confirmPassword?.message && (
+                <p role="alert" className="mt-1.5 pl-4 text-xs font-medium text-rose-300">
+                  {form.formState.errors.confirmPassword.message}
+                </p>
+              )}
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+                className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-bold tracking-[0.08em] text-[#032030] uppercase shadow-sm transition-all hover:bg-white/92 active:scale-[0.99] disabled:opacity-60"
+              >
+                {form.formState.isSubmitting && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                UPDATE PASSWORD
+              </button>
+            </div>
+
+            <div className="text-center">
               <Link
                 to="/login"
-                className="inline-block text-sm font-medium text-orange-600 hover:underline dark:text-orange-400"
+                className="text-xs font-medium text-white/65 transition-colors hover:text-white"
               >
-                Go to sign in
+                Back to sign in
               </Link>
             </div>
-          ) : (
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4" noValidate>
-              <Input
-                label="New password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Minimum 8 characters"
-                error={form.formState.errors.password?.message}
-                {...form.register('password')}
-              />
-              <Input
-                label="Confirm new password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Re-enter password"
-                error={form.formState.errors.confirmPassword?.message}
-                {...form.register('confirmPassword')}
-              />
-              <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>
-                Update password
-              </Button>
-              <div className="text-center">
-                <Link
-                  to="/login"
-                  className="text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                >
-                  Back to sign in
-                </Link>
-              </div>
-            </form>
-          )}
-        </div>
+          </form>
+        )}
       </div>
     </div>
   );

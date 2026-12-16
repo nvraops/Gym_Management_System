@@ -151,29 +151,38 @@ export default function ReportsPage() {
   };
 
   const invalidRange = Boolean(fromDate && toDate && fromDate > toDate);
+  const gridColor = 'rgba(255,255,255,0.10)';
+  const tickColor = '#C5D6DB';
+  const barAccent = '#2DD4BF';
+  const barSecondary = '#E2E8F0';
+  const tooltipStyle = {
+    borderRadius: '0.5rem',
+    borderColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: '#032429',
+    color: '#F8FAFC',
+    fontSize: '12px',
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="text-xs font-medium text-[var(--text-muted)]">Analytics &amp; Exports</p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Reports
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Membership, attendance, and revenue analytics with safe CSV export.
-          </p>
         </div>
 
-        <Button variant="outline" onClick={handleExportCsv} disabled={invalidRange}>
-          <Download className="h-4 w-4" />
+        <Button variant="outline" size="sm" onClick={handleExportCsv} disabled={invalidRange}>
+          <Download className="h-3.5 w-3.5" />
           Export CSV
         </Button>
       </div>
 
-      {/* Tabs + Date Range */}
+      {/* Unified Segmented Controls + Date Filter */}
       <Card className="p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-wrap gap-2">
+          <div className="inline-flex flex-wrap rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1">
             {(
               [
                 { id: 'memberships', label: 'Memberships' },
@@ -181,20 +190,27 @@ export default function ReportsPage() {
                 ...(isAdmin ? [{ id: 'revenue' as const, label: 'Revenue' }] : []),
               ] as const
             ).map((item) => (
-              <Button
+              <button
                 key={item.id}
-                size="sm"
-                variant={tab === item.id ? 'primary' : 'outline'}
+                type="button"
                 onClick={() => setTab(item.id)}
+                className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
+                  tab === item.id
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
               >
                 {item.label}
-              </Button>
+              </button>
             ))}
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label htmlFor="report-from" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              <label
+                htmlFor="report-from"
+                className="text-xs font-medium text-[var(--text-secondary)]"
+              >
                 From (IST)
               </label>
               <input
@@ -202,11 +218,14 @@ export default function ReportsPage() {
                 type="date"
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)]"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="report-to" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              <label
+                htmlFor="report-to"
+                className="text-xs font-medium text-[var(--text-secondary)]"
+              >
                 To (IST)
               </label>
               <input
@@ -214,13 +233,16 @@ export default function ReportsPage() {
                 type="date"
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)]"
               />
             </div>
           </div>
         </div>
         {invalidRange && (
-          <p role="alert" className="mt-3 text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p
+            role="alert"
+            className="mt-3 text-xs font-medium text-[#B42318] dark:text-[#FDA29B]"
+          >
             Start date must be on or before end date.
           </p>
         )}
@@ -248,14 +270,30 @@ export default function ReportsPage() {
                   <CardTitle>Memberships by Status</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="h-64 w-full">
+                  <div className="h-52 w-full sm:h-60">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={membershipStatusSummary}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
-                        <XAxis dataKey="status" tick={{ fontSize: 12 }} stroke="#64748b" />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 12 }} stroke="#64748b" />
-                        <Tooltip />
-                        <Bar dataKey="count" name="Memberships" fill="#ea580c" radius={[6, 6, 0, 0]} />
+                        <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={gridColor} />
+                        <XAxis
+                          dataKey="status"
+                          tick={{ fontSize: 11, fill: tickColor }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={{ fontSize: 11, fill: tickColor }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip contentStyle={tooltipStyle} />
+                        <Bar
+                          dataKey="count"
+                          name="Memberships"
+                          fill={barAccent}
+                          radius={[4, 4, 0, 0]}
+                          maxBarSize={44}
+                        />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -265,40 +303,42 @@ export default function ReportsPage() {
               <Card className="hidden overflow-hidden md:block">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                    <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-muted)]">
                       <tr>
-                        <th className="px-4 py-3">Member</th>
-                        <th className="px-4 py-3">Plan</th>
-                        <th className="px-4 py-3">Dates</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3 text-right">Net</th>
-                        <th className="px-4 py-3 text-right">Paid</th>
-                        <th className="px-4 py-3 text-right">Balance</th>
+                        <th className="px-4 py-2.5">Member</th>
+                        <th className="px-4 py-2.5">Plan</th>
+                        <th className="px-4 py-2.5">Dates</th>
+                        <th className="px-4 py-2.5">Status</th>
+                        <th className="px-4 py-2.5 text-right">Net</th>
+                        <th className="px-4 py-2.5 text-right">Paid</th>
+                        <th className="px-4 py-2.5 text-right">Balance</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
                       {(membershipsQuery.data ?? []).map((r) => (
-                        <tr key={r.id}>
+                        <tr key={r.id} className="hover:bg-[var(--bg-subtle)]">
                           <td className="px-4 py-3">
-                            <p className="font-medium text-slate-900 dark:text-slate-100">
+                            <p className="font-medium text-[var(--text-primary)]">
                               {r.member_name}
                             </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                            <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
                               {r.member_code}
                             </p>
                           </td>
-                          <td className="px-4 py-3">{r.plan_name}</td>
-                          <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                          <td className="px-4 py-3 text-[var(--text-secondary)]">{r.plan_name}</td>
+                          <td className="px-4 py-3 text-xs text-[var(--text-secondary)] tabular-nums">
                             {formatDate(r.start_date)} – {formatDate(r.end_date)}
                           </td>
                           <td className="px-4 py-3">
                             <StatusBadge status={r.status} />
                           </td>
-                          <td className="px-4 py-3 text-right">{formatINR(r.net_amount)}</td>
-                          <td className="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400">
+                          <td className="px-4 py-3 text-right tabular-nums">
+                            {formatINR(r.net_amount)}
+                          </td>
+                          <td className="px-4 py-3 text-right text-[#027A48] tabular-nums dark:text-[#6CE9A6]">
                             {formatINR(r.paid_amount)}
                           </td>
-                          <td className="px-4 py-3 text-right font-semibold text-orange-600 dark:text-orange-400">
+                          <td className="px-4 py-3 text-right font-semibold text-[var(--accent)] tabular-nums">
                             {formatINR(r.balance)}
                           </td>
                         </tr>
@@ -308,29 +348,27 @@ export default function ReportsPage() {
                 </div>
               </Card>
 
-              <div className="grid gap-3 md:hidden">
+              <Card className="divide-y divide-[var(--border-hairline)] overflow-hidden md:hidden">
                 {(membershipsQuery.data ?? []).map((r) => (
-                  <Card key={r.id} className="p-4">
+                  <div key={r.id} className="p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
-                          {r.member_name}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="font-semibold text-[var(--text-primary)]">{r.member_name}</p>
+                        <p className="text-xs text-[var(--text-muted)]">
                           {r.plan_name} · {formatDate(r.start_date)} – {formatDate(r.end_date)}
                         </p>
                       </div>
                       <StatusBadge status={r.status} />
                     </div>
-                    <div className="mt-3 flex justify-between border-t border-slate-100 pt-2 text-xs dark:border-slate-800">
+                    <div className="mt-2.5 flex justify-between border-t border-[var(--border-hairline)] pt-2 text-xs tabular-nums">
                       <span>Net: {formatINR(r.net_amount)}</span>
-                      <span className="font-semibold text-orange-600 dark:text-orange-400">
+                      <span className="font-semibold text-[var(--accent)]">
                         Due: {formatINR(r.balance)}
                       </span>
                     </div>
-                  </Card>
+                  </div>
                 ))}
-              </div>
+              </Card>
             </>
           )}
         </div>
@@ -355,7 +393,7 @@ export default function ReportsPage() {
                   <CardTitle>Daily Visits &amp; Unique Members</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="h-72 w-full">
+                  <div className="h-56 w-full sm:h-68">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={(attendanceQuery.data ?? []).slice(-31).map((d) => ({
@@ -363,17 +401,32 @@ export default function ReportsPage() {
                           label: formatDate(d.day),
                         }))}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
-                        <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="#64748b" />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 12 }} stroke="#64748b" />
-                        <Tooltip />
-                        <Legend />
-                        <Bar dataKey="visits" name="Total Visits" fill="#ea580c" radius={[4, 4, 0, 0]} />
+                        <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={gridColor} />
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fontSize: 11, fill: tickColor }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={{ fontSize: 11, fill: tickColor }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip contentStyle={tooltipStyle} />
+                        <Legend wrapperStyle={{ fontSize: '12px' }} />
+                        <Bar
+                          dataKey="visits"
+                          name="Total Visits"
+                          fill={barAccent}
+                          radius={[3, 3, 0, 0]}
+                        />
                         <Bar
                           dataKey="unique_members"
                           name="Unique Members"
-                          fill="#0f172a"
-                          radius={[4, 4, 0, 0]}
+                          fill={barSecondary}
+                          radius={[3, 3, 0, 0]}
                         />
                       </BarChart>
                     </ResponsiveContainer>
@@ -384,19 +437,21 @@ export default function ReportsPage() {
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                    <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-muted)]">
                       <tr>
-                        <th className="px-4 py-3">Date (IST)</th>
-                        <th className="px-4 py-3 text-right">Total Visits</th>
-                        <th className="px-4 py-3 text-right">Unique Members</th>
+                        <th className="px-4 py-2.5">Date (IST)</th>
+                        <th className="px-4 py-2.5 text-right">Total Visits</th>
+                        <th className="px-4 py-2.5 text-right">Unique Members</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
                       {[...(attendanceQuery.data ?? [])].reverse().map((r) => (
-                        <tr key={r.day}>
-                          <td className="px-4 py-3 font-medium">{formatDate(r.day)}</td>
-                          <td className="px-4 py-3 text-right">{r.visits}</td>
-                          <td className="px-4 py-3 text-right">{r.unique_members}</td>
+                        <tr key={r.day} className="hover:bg-[var(--bg-subtle)]">
+                          <td className="px-4 py-3 font-medium tabular-nums">
+                            {formatDate(r.day)}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums">{r.visits}</td>
+                          <td className="px-4 py-3 text-right tabular-nums">{r.unique_members}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -425,7 +480,7 @@ export default function ReportsPage() {
               <Card>
                 <CardHeader className="flex-row items-center justify-between">
                   <CardTitle>Monthly Revenue (INR)</CardTitle>
-                  <span className="text-sm font-bold text-orange-600 dark:text-orange-400">
+                  <span className="text-sm font-semibold text-[var(--accent)] tabular-nums">
                     Total:{' '}
                     {formatINR(
                       (revenueQuery.data ?? []).reduce((acc, row) => acc + row.total, 0),
@@ -433,7 +488,7 @@ export default function ReportsPage() {
                   </span>
                 </CardHeader>
                 <CardContent>
-                  <div className="h-72 w-full">
+                  <div className="h-56 w-full sm:h-68">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={(revenueQuery.data ?? []).map((r) => ({
@@ -441,11 +496,29 @@ export default function ReportsPage() {
                           label: formatMonthYear(r.month),
                         }))}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
-                        <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#64748b" />
-                        <YAxis tick={{ fontSize: 12 }} stroke="#64748b" />
-                        <Tooltip formatter={(val: number) => [formatINR(val), 'Revenue']} />
-                        <Bar dataKey="total" name="Revenue" fill="#ea580c" radius={[6, 6, 0, 0]} />
+                        <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={gridColor} />
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fontSize: 11, fill: tickColor }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          tick={{ fontSize: 11, fill: tickColor }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          contentStyle={tooltipStyle}
+                          formatter={(val: number) => [formatINR(val), 'Revenue']}
+                        />
+                        <Bar
+                          dataKey="total"
+                          name="Revenue"
+                          fill={barAccent}
+                          radius={[4, 4, 0, 0]}
+                          maxBarSize={44}
+                        />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -455,19 +528,19 @@ export default function ReportsPage() {
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                    <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-muted)]">
                       <tr>
-                        <th className="px-4 py-3">Month</th>
-                        <th className="px-4 py-3 text-right">Completed Payments</th>
-                        <th className="px-4 py-3 text-right">Total Revenue</th>
+                        <th className="px-4 py-2.5">Month</th>
+                        <th className="px-4 py-2.5 text-right">Completed Payments</th>
+                        <th className="px-4 py-2.5 text-right">Total Revenue</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
                       {(revenueQuery.data ?? []).map((r) => (
-                        <tr key={r.month}>
+                        <tr key={r.month} className="hover:bg-[var(--bg-subtle)]">
                           <td className="px-4 py-3 font-medium">{formatMonthYear(r.month)}</td>
-                          <td className="px-4 py-3 text-right">{r.payment_count}</td>
-                          <td className="px-4 py-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">
+                          <td className="px-4 py-3 text-right tabular-nums">{r.payment_count}</td>
+                          <td className="px-4 py-3 text-right font-semibold text-[#027A48] tabular-nums dark:text-[#6CE9A6]">
                             {formatINR(r.total)}
                           </td>
                         </tr>

@@ -21,6 +21,7 @@ export function useWhoIsInsideNow() {
   const todayISO = getISTTodayISO();
   return useQuery({
     queryKey: queryKeys.attendanceInside,
+    refetchInterval: 10_000,
     queryFn: async (): Promise<AttendanceWithMember[]> => {
       const { data, error } = await supabase
         .from('attendance')
@@ -47,6 +48,7 @@ export function useAttendanceByDate(dateISO: string) {
   return useQuery({
     queryKey: queryKeys.attendanceHistory(dateISO),
     enabled: /^\d{4}-\d{2}-\d{2}$/.test(dateISO),
+    refetchInterval: 15_000,
     queryFn: async (): Promise<AttendanceWithMember[]> => {
       const { data, error } = await supabase
         .from('attendance')

@@ -78,63 +78,69 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Settings &amp; Staff Access
+      <div className="border-b border-[var(--border-hairline)] pb-5">
+        <p className="text-xs font-medium text-[var(--text-muted)]">Administration</p>
+        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Staff &amp; Access
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Activate staff accounts and assign administrator or front-desk roles.
-        </p>
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200">
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400" />
+      <div className="flex items-start gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-secondary)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
         <div>
-          <p className="font-semibold">Adding new staff accounts</p>
-          <p className="mt-0.5 text-xs leading-relaxed">
+          <p className="font-semibold text-[var(--text-primary)]">Adding new staff accounts</p>
+          <p className="mt-0.5 leading-relaxed">
             Public sign-up is disabled. Invite new staff members from the{' '}
-            <strong>Supabase Dashboard → Authentication → Users → Invite user</strong>. Their
-            profile appears here automatically as inactive until you activate it.
+            <strong className="font-semibold text-[var(--text-primary)]">
+              Supabase Dashboard → Authentication → Users → Invite user
+            </strong>
+            . Their profile appears below as inactive until you enable it.
           </p>
         </div>
       </div>
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader className="flex-row items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+          <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
           <CardTitle>Staff &amp; Admin Profiles</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {profilesQuery.isLoading ? (
-            <TableSkeleton rows={4} columns={4} />
+            <div className="p-5">
+              <TableSkeleton rows={4} columns={4} />
+            </div>
           ) : profilesQuery.isError ? (
-            <ErrorState
-              message={getErrorMessage(profilesQuery.error)}
-              onRetry={() => void profilesQuery.refetch()}
-            />
+            <div className="p-5">
+              <ErrorState
+                message={getErrorMessage(profilesQuery.error)}
+                onRetry={() => void profilesQuery.refetch()}
+              />
+            </div>
           ) : (profilesQuery.data ?? []).length === 0 ? (
-            <EmptyState title="No staff profiles found" />
+            <div className="p-5">
+              <EmptyState title="No staff profiles found" />
+            </div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-[var(--border-hairline)]">
               {(profilesQuery.data ?? []).map((p) => {
                 const isSelf = p.id === user?.id;
                 return (
                   <div
                     key={p.id}
-                    className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">
                           {p.full_name || 'Unnamed Staff'}
                         </p>
                         <StatusBadge status={p.role} />
-                        <Badge tone={p.is_active ? 'emerald' : 'slate'}>
+                        <Badge tone={p.is_active ? 'emerald' : 'slate'} showDot={p.is_active}>
                           {p.is_active ? 'Active' : 'Inactive'}
                         </Badge>
                         {isSelf && <Badge tone="sky">You</Badge>}
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
                         {p.email ?? p.id} · Added {formatDate(p.created_at)}
                       </p>
                     </div>
@@ -150,7 +156,7 @@ export default function SettingsPage() {
                         onChange={(e) =>
                           void handleRoleChange(p.id, p.full_name, e.target.value as UserRole)
                         }
-                        className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950"
+                        className="h-8 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
                       >
                         <option value="staff">Staff</option>
                         <option value="admin">Admin</option>

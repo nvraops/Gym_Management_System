@@ -176,22 +176,22 @@ export function MemberFormModal({ open, onClose, member, onSaved }: MemberFormMo
         <div className="space-y-1.5">
           <label
             htmlFor="member-photo-input"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            className="block text-xs font-medium text-[var(--text-secondary)]"
           >
             Member photo (optional, max 2 MB)
           </label>
           <label
             htmlFor="member-photo-input"
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm hover:border-orange-500 dark:border-slate-700 dark:bg-slate-950"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2.5 text-xs transition-colors hover:border-[var(--text-primary)]"
           >
-            <span className="truncate text-slate-600 dark:text-slate-300">
+            <span className="truncate text-[var(--text-secondary)]">
               {photoFile
                 ? photoFile.name
                 : member?.photo_path
                   ? 'Replace current photo (JPG, PNG, WebP, GIF)'
                   : 'Choose image file (JPG, PNG, WebP, GIF)'}
             </span>
-            <Upload className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <Upload className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
           </label>
           <input
             id="member-photo-input"
@@ -201,7 +201,7 @@ export function MemberFormModal({ open, onClose, member, onSaved }: MemberFormMo
             className="sr-only"
           />
           {photoError && (
-            <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p role="alert" className="text-xs font-medium text-[#B42318] dark:text-[#FDA29B]">
               {photoError}
             </p>
           )}

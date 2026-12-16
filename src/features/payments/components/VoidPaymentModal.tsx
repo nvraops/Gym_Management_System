@@ -72,7 +72,7 @@ export function VoidPaymentModal({ open, onClose, payment }: VoidPaymentModalPro
           error={form.formState.errors.reason?.message}
           {...form.register('reason')}
         />
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={onClose} disabled={voidPayment.isPending}>
             Cancel
           </Button>

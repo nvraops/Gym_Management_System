@@ -43,30 +43,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+            className="pointer-events-auto flex items-start gap-3 rounded-lg border border-[var(--border-strong)] bg-[#032429] p-3.5 shadow-xl"
           >
             {item.variant === 'success' && (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             )}
             {item.variant === 'error' && (
-              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             )}
             {item.variant === 'info' && (
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-orange-600 dark:text-orange-400" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.title}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)]">{item.title}</p>
               {item.description && (
-                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">{item.description}</p>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{item.description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => remove(item.id)}
               aria-label="Dismiss notification"
-              className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         ))}

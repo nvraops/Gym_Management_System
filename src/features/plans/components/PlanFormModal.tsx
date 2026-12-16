@@ -112,10 +112,10 @@ export function PlanFormModal({ open, onClose, plan }: PlanFormModalProps) {
           {...form.register('description')}
         />
 
-        <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
+        <label className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)]">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+            className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
             {...form.register('is_active')}
           />
           <span>Plan is active and available for sale</span>

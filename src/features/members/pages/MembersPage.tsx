@@ -99,32 +99,33 @@ export default function MembersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="text-xs font-medium text-[var(--text-muted)]">Directory</p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Members
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Search, manage profiles, check balances, and track membership status.
-          </p>
         </div>
         <Button
+          size="sm"
           onClick={() => {
             setEditingMember(null);
             setFormOpen(true);
           }}
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add Member
         </Button>
       </div>
 
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      {/* Unified Directory Sheet */}
+      <Card className="overflow-hidden">
+        {/* Integrated Toolbar */}
+        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1 md:max-w-sm">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -138,7 +139,7 @@ export default function MembersPage() {
               }}
               placeholder="Search name, 10-digit phone, or GYM-code..."
               aria-label="Search members"
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-2 focus:outline-orange-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] pr-3 pl-8 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-2 focus:outline-[var(--accent)]/20"
             />
           </div>
 
@@ -153,7 +154,7 @@ export default function MembersPage() {
                 setStatus(e.target.value as MemberStatusFilter);
                 setPage(1);
               }}
-              className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-orange-500 focus:outline-2 focus:outline-orange-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="h-9 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--text-primary)] focus:outline-2 focus:outline-[var(--accent)]/20"
             >
               <option value="all">All Active Profiles</option>
               <option value="active">Active Membership</option>
@@ -177,7 +178,7 @@ export default function MembersPage() {
                 setSortAsc(dir === 'asc');
                 setPage(1);
               }}
-              className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-orange-500 focus:outline-2 focus:outline-orange-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="h-9 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--text-primary)] focus:outline-2 focus:outline-[var(--accent)]/20"
             >
               <option value="joined_on:desc">Newest joined</option>
               <option value="joined_on:asc">Oldest joined</option>
@@ -188,98 +189,103 @@ export default function MembersPage() {
             </select>
           </div>
         </div>
-      </Card>
 
-      {membersQuery.isLoading ? (
-        <TableSkeleton rows={6} columns={6} />
-      ) : membersQuery.isError ? (
-        <ErrorState
-          message={getErrorMessage(membersQuery.error)}
-          onRetry={() => void membersQuery.refetch()}
-        />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          title="No members found"
-          description="Try clearing your search or changing the membership status filter."
-          icon={<UserPlus className="h-6 w-6" />}
-          action={
-            <Button
-              onClick={() => {
-                setEditingMember(null);
-                setFormOpen(true);
-              }}
-            >
-              Add Member
-            </Button>
-          }
-        />
-      ) : (
-        <>
-          {/* Desktop table */}
-          <Card className="hidden overflow-hidden md:block">
-            <div className="overflow-x-auto">
+        {membersQuery.isLoading ? (
+          <div className="p-4">
+            <TableSkeleton rows={6} columns={6} />
+          </div>
+        ) : membersQuery.isError ? (
+          <div className="p-4">
+            <ErrorState
+              message={getErrorMessage(membersQuery.error)}
+              onRetry={() => void membersQuery.refetch()}
+            />
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              title="No members found"
+              description="Try clearing your search or changing the membership status filter."
+              icon={<UserPlus className="h-5 w-5" />}
+              action={
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setEditingMember(null);
+                    setFormOpen(true);
+                  }}
+                >
+                  Add Member
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          <>
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-muted)]">
                   <tr>
-                    <th className="px-4 py-3">
+                    <th className="px-4 py-2.5">
                       <button
                         type="button"
                         onClick={() => toggleSort('full_name')}
-                        className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100"
+                        className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                       >
                         Member
-                        <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </th>
-                    <th className="px-4 py-3">Phone</th>
-                    <th className="px-4 py-3">Current Plan</th>
-                    <th className="px-4 py-3">
+                    <th className="px-4 py-2.5">Phone</th>
+                    <th className="px-4 py-2.5">Current Plan</th>
+                    <th className="px-4 py-2.5">
                       <button
                         type="button"
                         onClick={() => toggleSort('end_date')}
-                        className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100"
+                        className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                       >
                         End Date
-                        <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5 text-right">
                       <button
                         type="button"
                         onClick={() => toggleSort('balance_due')}
-                        className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100"
+                        className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                       >
                         Balance Due
-                        <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </th>
-                    <th className="px-4 py-3 text-right">Actions</th>
+                    <th className="px-4 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[var(--border-hairline)]">
                   {rows.map((m) => (
-                    <tr key={m.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                    <tr key={m.id} className="transition-colors hover:bg-[var(--bg-subtle)]">
                       <td className="px-4 py-3">
-                        <Link to={`/members/${m.id}`} className="flex items-center gap-3 group">
+                        <Link to={`/members/${m.id}`} className="group flex items-center gap-3">
                           <MemberAvatar fullName={m.full_name} photoPath={m.photo_path} />
                           <div>
-                            <p className="font-medium text-slate-900 group-hover:text-orange-600 dark:text-slate-100 dark:group-hover:text-orange-400">
+                            <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                               {m.full_name}
                             </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                            <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
                               {m.member_code}
                             </p>
                           </div>
                         </Link>
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">
+                      <td className="px-4 py-3 font-mono-code text-xs text-[var(--text-secondary)]">
                         {m.phone}
                       </td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                      <td className="px-4 py-3 text-[var(--text-secondary)]">
                         {m.current_plan_name ?? '—'}
                       </td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                      <td className="px-4 py-3 text-[var(--text-secondary)] tabular-nums">
                         {formatDate(m.end_date)}
                       </td>
                       <td className="px-4 py-3">
@@ -289,12 +295,12 @@ export default function MembersPage() {
                           <StatusBadge status={m.membership_status} />
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium">
+                      <td className="px-4 py-3 text-right font-medium tabular-nums">
                         <span
                           className={
                             m.balance_due > 0
-                              ? 'text-orange-600 dark:text-orange-400'
-                              : 'text-slate-600 dark:text-slate-400'
+                              ? 'text-[var(--accent)]'
+                              : 'text-[var(--text-muted)]'
                           }
                         >
                           {formatINR(m.balance_due)}
@@ -312,7 +318,7 @@ export default function MembersPage() {
                                 setFormOpen(true);
                               }}
                             >
-                              <Edit className="h-4 w-4" />
+                              <Edit className="h-3.5 w-3.5" />
                             </Button>
                           )}
                           {isAdmin && !m.archived_at && (
@@ -320,10 +326,10 @@ export default function MembersPage() {
                               variant="ghost"
                               size="sm"
                               aria-label={`Delete ${m.full_name}`}
-                              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                              className="text-[#B42318] hover:bg-[#FEF3F2] hover:text-[#912018] dark:text-[#FDA29B] dark:hover:bg-[#450A0A]/50"
                               onClick={() => setDeletingMember(m)}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-3.5 w-3.5" />
                               <span className="sr-only sm:not-sr-only">Delete</span>
                             </Button>
                           )}
@@ -334,106 +340,106 @@ export default function MembersPage() {
                 </tbody>
               </table>
             </div>
-          </Card>
 
-          {/* Mobile cards */}
-          <div className="grid gap-3 md:hidden">
-            {rows.map((m) => (
-              <Card key={m.id} className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <Link to={`/members/${m.id}`} className="flex min-w-0 items-center gap-3">
-                    <MemberAvatar fullName={m.full_name} photoPath={m.photo_path} />
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
-                        {m.full_name}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {m.member_code} · {m.phone}
+            {/* Mobile list */}
+            <div className="divide-y divide-[var(--border-hairline)] md:hidden">
+              {rows.map((m) => (
+                <div key={m.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link to={`/members/${m.id}`} className="flex min-w-0 items-center gap-3">
+                      <MemberAvatar fullName={m.full_name} photoPath={m.photo_path} />
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-[var(--text-primary)]">
+                          {m.full_name}
+                        </p>
+                        <p className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                          {m.member_code} · {m.phone}
+                        </p>
+                      </div>
+                    </Link>
+                    <StatusBadge status={m.archived_at ? 'cancelled' : m.membership_status} />
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-3 text-xs">
+                    <div>
+                      <span className="text-[var(--text-muted)]">Plan</span>
+                      <p className="font-medium text-[var(--text-primary)]">
+                        {m.current_plan_name ?? '—'}
                       </p>
                     </div>
-                  </Link>
-                  <StatusBadge status={m.archived_at ? 'cancelled' : m.membership_status} />
-                </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-400">Plan</span>
-                    <p className="font-medium text-slate-900 dark:text-slate-100">
-                      {m.current_plan_name ?? '—'}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-400">Ends</span>
-                    <p className="font-medium text-slate-900 dark:text-slate-100">
-                      {formatDate(m.end_date)}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-400">Balance due</span>
-                    <p className="font-semibold text-orange-600 dark:text-orange-400">
-                      {formatINR(m.balance_due)}
-                    </p>
-                  </div>
-                  <div className="flex items-end justify-end gap-1.5">
-                    {!m.archived_at && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingMember(m);
-                          setFormOpen(true);
-                        }}
-                      >
-                        Edit
-                      </Button>
-                    )}
-                    {isAdmin && !m.archived_at && (
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        onClick={() => setDeletingMember(m)}
-                      >
-                        Delete
-                      </Button>
-                    )}
+                    <div>
+                      <span className="text-[var(--text-muted)]">Ends</span>
+                      <p className="font-medium text-[var(--text-primary)] tabular-nums">
+                        {formatDate(m.end_date)}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[var(--text-muted)]">Balance due</span>
+                      <p className="font-semibold text-[var(--accent)] tabular-nums">
+                        {formatINR(m.balance_due)}
+                      </p>
+                    </div>
+                    <div className="flex items-end justify-end gap-1.5">
+                      {!m.archived_at && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingMember(m);
+                            setFormOpen(true);
+                          }}
+                        >
+                          Edit
+                        </Button>
+                      )}
+                      {isAdmin && !m.archived_at && (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          onClick={() => setDeletingMember(m)}
+                        >
+                          Delete
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </Card>
-            ))}
-          </div>
-
-          {/* Pagination */}
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}{' '}
-              members
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Prev
-              </Button>
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Page {page} of {totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              >
-                Next
-                <ChevronRight className="h-4 w-4" />
-              </Button>
+              ))}
             </div>
-          </div>
-        </>
-      )}
+
+            {/* Integrated Pagination Footer */}
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 sm:flex-row">
+              <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}{' '}
+                members
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Prev
+                </Button>
+                <span className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                  Page {page} of {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
+      </Card>
 
       <MemberFormModal
         open={formOpen}

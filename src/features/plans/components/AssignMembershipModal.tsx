@@ -143,7 +143,7 @@ export function AssignMembershipModal({
           onRetry={() => void plansQuery.refetch()}
         />
       ) : activePlans.length === 0 ? (
-        <p className="text-sm text-slate-600 dark:text-slate-300">
+        <p className="text-sm text-[var(--text-secondary)]">
           No active membership plans available. Ask an admin to activate a plan first.
         </p>
       ) : (
@@ -188,22 +188,22 @@ export function AssignMembershipModal({
             />
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm dark:border-slate-800 dark:bg-slate-950">
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+          <div className="space-y-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-xs">
+            <div className="flex justify-between text-[var(--text-secondary)]">
               <span>Coverage</span>
-              <span className="font-medium text-slate-900 dark:text-slate-100">
+              <span className="font-medium text-[var(--text-primary)] tabular-nums">
                 {formatDate(startDate)} → {previewEndDate ? formatDate(previewEndDate) : '—'}
               </span>
             </div>
-            <div className="mt-1.5 flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="flex justify-between text-[var(--text-secondary)]">
               <span>Net payable</span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100">
+              <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                 {formatINR(netAmount)}
               </span>
             </div>
-            <div className="mt-1 flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="flex justify-between text-[var(--text-secondary)]">
               <span>Balance after initial payment</span>
-              <span className="font-semibold text-orange-600 dark:text-orange-400">
+              <span className="font-semibold text-[var(--accent)] tabular-nums">
                 {formatINR(balance)}
               </span>
             </div>

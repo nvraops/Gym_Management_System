@@ -48,7 +48,7 @@ export function QuickCheckInModal({
       <div className="space-y-4">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
             aria-hidden="true"
           />
           <input
@@ -57,7 +57,7 @@ export function QuickCheckInModal({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, phone, or GYM-code..."
             aria-label="Search member to check in"
-            className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm dark:border-slate-700 dark:bg-slate-950"
+            className="h-9 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] pr-3 pl-9 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-2 focus:outline-[var(--accent)]/20"
           />
         </div>
 
@@ -71,20 +71,20 @@ export function QuickCheckInModal({
         ) : (searchQuery.data ?? []).length === 0 ? (
           <EmptyState title="No matching members" description="Try another search term." />
         ) : (
-          <div className="max-h-72 space-y-2 overflow-y-auto">
+          <div className="max-h-72 divide-y divide-[var(--border-hairline)] overflow-y-auto rounded-md border border-[var(--border-hairline)]">
             {(searchQuery.data ?? []).map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--bg-subtle)]"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <MemberAvatar fullName={m.full_name} photoPath={m.photo_path} size="sm" />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                    <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                       {m.full_name}
                     </p>
                     <div className="mt-0.5 flex items-center gap-2">
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
                         {m.member_code}
                       </span>
                       <StatusBadge status={m.membership_status} />

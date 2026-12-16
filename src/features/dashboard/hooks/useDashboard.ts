@@ -8,6 +8,7 @@ import type { PaymentMethod, PaymentStatus } from '@/types/database';
 export function useDashboardStats() {
   return useQuery({
     queryKey: queryKeys.dashboard,
+    refetchInterval: 15_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_dashboard_stats');
       if (error) throw error;
@@ -41,6 +42,7 @@ export function useSixMonthRevenue(enabled: boolean) {
   return useQuery({
     queryKey: ['dashboard', 'revenue-6m', from, to],
     enabled,
+    refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_revenue_report', {
         p_from: from,
@@ -59,6 +61,7 @@ export function useSixMonthRevenue(enabled: boolean) {
 export function useExpiringMembershipsList() {
   return useQuery({
     queryKey: ['dashboard', 'expiring'],
+    refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('v_memberships')
@@ -75,6 +78,7 @@ export function useExpiringMembershipsList() {
 export function useRecentPaymentsList() {
   return useQuery({
     queryKey: ['dashboard', 'recent-payments'],
+    refetchInterval: 15_000,
     queryFn: async (): Promise<PaymentHistoryItem[]> => {
       const { data, error } = await supabase
         .from('payments')
