@@ -10,6 +10,7 @@ import { formatINR } from '@/lib/formatters';
 import { getErrorMessage } from '@/lib/errors';
 import { recordPaymentSchema, type RecordPaymentValues } from '../schemas';
 import { useOutstandingDues, useRecordPayment } from '../hooks/usePayments';
+import type { ReceiptData } from './ReceiptModal';
 
 export interface PayableMembershipOption {
   id: string;
@@ -18,18 +19,22 @@ export interface PayableMembershipOption {
   member_code: string;
   plan_name: string;
   balance: number;
+  membership_start?: string;
+  membership_end?: string;
 }
 
 interface RecordPaymentModalProps {
   open: boolean;
   onClose: () => void;
   presetMembership?: PayableMembershipOption | null;
+  onReceiptReady?: (receipt: ReceiptData) => void;
 }
 
 export function RecordPaymentModal({
   open,
   onClose,
   presetMembership,
+  onReceiptReady,
 }: RecordPaymentModalProps) {
   const { toast } = useToast();
   const duesQuery = useOutstandingDues();
@@ -44,6 +49,8 @@ export function RecordPaymentModal({
         member_code: d.member_code,
         plan_name: d.plan_name,
         balance: d.balance,
+        membership_start: d.start_date,
+        membership_end: d.end_date,
       }));
 
   const form = useForm<RecordPaymentValues>({
@@ -81,7 +88,7 @@ export function RecordPaymentModal({
     }
 
     try {
-      await recordPayment.mutateAsync({
+      const paymentId = await recordPayment.mutateAsync({
         membershipId: values.membership_id,
         memberId: selected?.member_id,
         amount: values.amount,
@@ -94,6 +101,22 @@ export function RecordPaymentModal({
         description: `${formatINR(values.amount)} recorded for ${selected?.member_name ?? 'member'}.`,
       });
       onClose();
+      if (onReceiptReady && selected) {
+        onReceiptReady({
+          id: paymentId || `${Date.now()}`,
+          member_name: selected.member_name,
+          member_code: selected.member_code,
+          plan_name: selected.plan_name,
+          membership_start: selected.membership_start,
+          membership_end: selected.membership_end,
+          amount: values.amount,
+          method: values.method,
+          reference_no: values.reference_no.trim() || null,
+          paid_at: new Date().toISOString(),
+          status: 'completed',
+          void_reason: null,
+        });
+      }
     } catch (err) {
       toast({
         variant: 'error',

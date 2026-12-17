@@ -199,4 +199,30 @@
     background: #ffffff !important;
     color: #0f172a !important;
   }
+  body * {
+    visibility: hidden !important;
+  }
+  .receipt-printable,
+  .receipt-printable * {
+    visibility: visible !important;
+    --bg-subtle: #ffffff;
+    --bg-surface: #ffffff;
+    --border-hairline: #cbd5e1;
+    --border-strong: #94a3b8;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --accent: #0f172a;
+  }
+  .receipt-printable {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
 }

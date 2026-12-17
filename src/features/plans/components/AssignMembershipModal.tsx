@@ -14,6 +14,8 @@ import {
   getDefaultRenewalStartDate,
 } from '@/lib/formatters';
 import { getErrorMessage } from '@/lib/errors';
+import { supabase } from '@/lib/supabase';
+import type { ReceiptData } from '@/features/payments/components/ReceiptModal';
 import { assignMembershipSchema, type AssignMembershipValues } from '../schemas';
 import { useCreateMembership, usePlansList } from '../hooks/usePlans';
 
@@ -22,7 +24,9 @@ interface AssignMembershipModalProps {
   onClose: () => void;
   memberId: string;
   memberName: string;
+  memberCode?: string;
   currentEndDate?: string | null;
+  onReceiptReady?: (receipt: ReceiptData) => void;
 }
 
 export function AssignMembershipModal({
@@ -30,7 +34,9 @@ export function AssignMembershipModal({
   onClose,
   memberId,
   memberName,
+  memberCode,
   currentEndDate,
+  onReceiptReady,
 }: AssignMembershipModalProps) {
   const { isAdmin } = useAuth();
   const { toast } = useToast();
@@ -99,7 +105,7 @@ export function AssignMembershipModal({
     }
 
     try {
-      await createMembership.mutateAsync({
+      const membershipId = await createMembership.mutateAsync({
         memberId,
         planId: values.plan_id,
         startDate: values.start_date,
@@ -114,6 +120,37 @@ export function AssignMembershipModal({
         description: `${selectedPlan?.name ?? 'Plan'} assigned to ${memberName}.`,
       });
       onClose();
+      if (onReceiptReady && values.amount_paid > 0 && selectedPlan) {
+        let paymentId = `${Date.now()}`;
+        let paidAt = new Date().toISOString();
+        if (membershipId) {
+          const { data: latestPayment } = await supabase
+            .from('payments')
+            .select('id, paid_at')
+            .eq('membership_id', membershipId)
+            .order('paid_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (latestPayment) {
+            paymentId = latestPayment.id;
+            paidAt = latestPayment.paid_at;
+          }
+        }
+        onReceiptReady({
+          id: paymentId,
+          member_name: memberName,
+          member_code: memberCode,
+          plan_name: selectedPlan.name,
+          membership_start: values.start_date,
+          membership_end: previewEndDate ?? undefined,
+          amount: values.amount_paid,
+          method: values.method || 'cash',
+          reference_no: values.reference_no.trim() || null,
+          paid_at: paidAt,
+          status: 'completed',
+          void_reason: null,
+        });
+      }
     } catch (err) {
       toast({
         variant: 'error',

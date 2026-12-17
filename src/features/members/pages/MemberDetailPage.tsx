@@ -249,6 +249,8 @@ export default function MemberDetailPage() {
                       member_code: member.member_code,
                       plan_name: defaultPayable.plan_name,
                       balance: defaultPayable.balance,
+                      membership_start: defaultPayable.start_date,
+                      membership_end: defaultPayable.end_date,
                     })
                   }
                 >
@@ -408,6 +410,8 @@ export default function MemberDetailPage() {
                               member_code: member.member_code,
                               plan_name: ms.plan_name,
                               balance: ms.balance,
+                              membership_start: ms.start_date,
+                              membership_end: ms.end_date,
                             })
                           }
                         >
@@ -569,6 +573,7 @@ export default function MemberDetailPage() {
         onClose={() => setAssignOpen(false)}
         memberId={member.id}
         memberName={member.full_name}
+        memberCode={member.member_code}
         currentEndDate={
           member.membership_status === 'active' ||
           member.membership_status === 'expiring' ||
@@ -576,12 +581,14 @@ export default function MemberDetailPage() {
             ? member.end_date
             : null
         }
+        onReceiptReady={(r) => setReceipt(r)}
       />
 
       <RecordPaymentModal
         open={Boolean(payPreset)}
         onClose={() => setPayPreset(null)}
         presetMembership={payPreset}
+        onReceiptReady={(r) => setReceipt(r)}
       />
 
       <VoidPaymentModal

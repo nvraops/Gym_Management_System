@@ -41,7 +41,7 @@ export function ReceiptModal({
   return (
     <Modal open={open} onClose={onClose} title="Payment Receipt" maxWidthClass="max-w-md">
       <div className="space-y-4">
-        <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-5 text-sm">
+        <div className="receipt-printable rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-5 text-sm">
           <div className="flex items-start justify-between border-b border-dashed border-[var(--border-strong)] pb-4">
             <div className="flex items-center gap-2.5">
               <BrandMark className="h-8 w-8" />

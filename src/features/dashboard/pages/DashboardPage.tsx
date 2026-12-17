@@ -17,6 +17,7 @@ import { StatusBadge } from '@/components/ui/Badge';
 import { EmptyState, ErrorState, Skeleton, TableSkeleton } from '@/components/ui/States';
 import { MemberAvatar } from '@/features/members/components/MemberAvatar';
 import { MemberFormModal } from '@/features/members/components/MemberFormModal';
+import { ReceiptModal, type ReceiptData } from '@/features/payments/components/ReceiptModal';
 import { RecordPaymentModal } from '@/features/payments/components/RecordPaymentModal';
 import { formatDate, formatDateTime, formatINR, formatMonthYear, formatTime } from '@/lib/formatters';
 import { getErrorMessage } from '@/lib/errors';
@@ -40,6 +41,7 @@ export default function DashboardPage() {
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   const statsQuery = useDashboardStats();
   const revenueQuery = useSixMonthRevenue(isAdmin);
@@ -424,7 +426,12 @@ export default function DashboardPage() {
 
       <MemberFormModal open={addMemberOpen} onClose={() => setAddMemberOpen(false)} />
       <QuickCheckInModal open={checkInOpen} onClose={() => setCheckInOpen(false)} />
-      <RecordPaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} />
+      <RecordPaymentModal
+        open={paymentOpen}
+        onClose={() => setPaymentOpen(false)}
+        onReceiptReady={(r) => setReceipt(r)}
+      />
+      <ReceiptModal open={Boolean(receipt)} onClose={() => setReceipt(null)} receipt={receipt} />
     </div>
   );
 }

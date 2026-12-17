@@ -154,6 +154,8 @@ export default function PaymentsPage() {
                           member_code: due.member_code,
                           plan_name: due.plan_name,
                           balance: due.balance,
+                          membership_start: due.start_date,
+                          membership_end: due.end_date,
                         });
                         setRecordOpen(true);
                       }}
@@ -399,6 +401,7 @@ export default function PaymentsPage() {
         open={recordOpen}
         onClose={() => setRecordOpen(false)}
         presetMembership={presetPayable}
+        onReceiptReady={(r) => setReceipt(r)}
       />
 
       <VoidPaymentModal
