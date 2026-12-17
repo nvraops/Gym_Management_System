@@ -181,7 +181,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-screen text-[var(--text-primary)]">
+    <div className="no-print flex min-h-screen text-[var(--text-primary)]">
       {/* Mobile drawer backdrop */}
       {mobileOpen && (
         <div
